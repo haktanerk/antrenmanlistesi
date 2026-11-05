@@ -15,8 +15,7 @@
 <script>
   (function() {
     try {
-      var saved = window.localStorage.getItem('trakTheme');
-      var isLight = (saved === 'light');
+      var isLight = window.localStorage.getItem('trakTheme') === 'light';
       var bg = isLight ? '#f1f5f9' : '#090d16';
       if (isLight) document.documentElement.classList.add('light-theme');
       document.documentElement.style.backgroundColor = bg;
@@ -39,7 +38,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  /* --- OBSIDIAN & EMERALD ATHLETIC LUXURY THEME (DEFAULT DARK + LIGHT MODE) --- */
+  /* --- OBSIDIAN & EMERALD ATHLETIC LUXURY THEME --- */
   :root {
     --bg: #090d16;
     --bg-grad: radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.16), transparent 55%), radial-gradient(circle at 90% 20%, rgba(6, 182, 212, 0.08), transparent 45%);
@@ -53,8 +52,6 @@
     --text-dim: #94a3b8;
 
     --accent: #10b981;
-    --accent-hover: #059669;
-    --accent-2: #06b6d4;
     --accent-grad: linear-gradient(135deg, #10b981 0%, #059669 55%, #0d9488 100%);
     --accent-dim: rgba(16, 185, 129, 0.15);
     --accent-glow: 0 8px 24px -4px rgba(16, 185, 129, 0.35);
@@ -72,7 +69,7 @@
   html.light-theme, body.light-theme {
     --bg: #f1f5f9;
     --bg-grad: radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.12), transparent 55%), radial-gradient(circle at 90% 15%, rgba(6, 182, 212, 0.08), transparent 40%);
-    --header-bg: rgba(241, 245, 249, 0.90);
+    --header-bg: rgba(241, 245, 249, 0.92);
     --surface: #ffffff;
     --surface-2: #f8fafc;
     --surface-3: #e2e8f0;
@@ -82,8 +79,6 @@
     --text-dim: #64748b;
 
     --accent: #059669;
-    --accent-hover: #047857;
-    --accent-2: #0d9488;
     --accent-grad: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
     --accent-dim: #d1fae5;
     --accent-glow: 0 8px 22px -4px rgba(16, 185, 129, 0.28);
@@ -99,10 +94,7 @@
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html {
-    background-color: var(--bg);
-    transition: background-color 0.25s ease;
-  }
+  html { background-color: var(--bg); transition: background-color 0.25s ease; }
   body {
     margin: 0;
     background-color: var(--bg);
@@ -115,7 +107,7 @@
     transition: background-color 0.25s ease, color 0.25s ease;
   }
 
-  /* --- ELEGANT ICON BUTTONS (HOME, PENCIL, THEME) --- */
+  /* --- ZARİF İKON BUTONLAR (EV, KALEM, TEMA) --- */
   .icon-elegance-btn {
     display: inline-flex;
     align-items: center;
@@ -143,7 +135,6 @@
     stroke-linejoin: round;
     fill: none;
     flex-shrink: 0;
-    transition: transform 0.2s ease, stroke 0.2s ease;
   }
   .icon-elegance-btn:hover {
     color: var(--accent);
@@ -151,16 +142,10 @@
     background: var(--accent-dim);
     transform: translateY(-1px);
   }
-  .icon-elegance-btn:active {
-    transform: scale(0.96);
-  }
-  .icon-elegance-btn.icon-only {
-    padding: 8px;
-    width: 36px;
-    height: 36px;
-  }
+  .icon-elegance-btn:active { transform: scale(0.96); }
+  .icon-elegance-btn.icon-only { padding: 8px; width: 36px; height: 36px; }
 
-  /* --- SAYFA ÜSTÜ NAVİGASYON BARI (HER SAYFADA ANA MENÜYE DÖN) --- */
+  /* --- SAYFA ÜSTÜ ANA MENÜYE DÖN BARI --- */
   .page-top-nav {
     display: flex;
     justify-content: space-between;
@@ -173,12 +158,7 @@
     border-radius: 14px;
     box-shadow: var(--card-shadow);
   }
-  .page-top-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+  .page-top-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .page-breadcrumb {
     font-family: 'Barlow Condensed', sans-serif;
     font-size: 16px;
@@ -187,9 +167,7 @@
     letter-spacing: 0.7px;
     color: var(--text-dim);
   }
-  .page-breadcrumb b {
-    color: var(--accent);
-  }
+  .page-breadcrumb b { color: var(--accent); }
 
   /* --- AUTH EKRANI --- */
   #auth-screen {
@@ -206,7 +184,6 @@
     padding: 30px 24px 24px 24px;
     text-align: center;
     border-bottom: 1px solid var(--line);
-    position: relative;
   }
   .auth-brand-badge {
     width: 52px;
@@ -230,7 +207,7 @@
     margin-bottom: 4px;
     letter-spacing: 1.2px;
   }
-  .auth-sub { font-size: 13px; color: var(--accent); font-weight: 600; letter-spacing: 0.3px; }
+  .auth-sub { font-size: 13px; color: var(--accent); font-weight: 600; }
   .auth-tabs-container { display: flex; border-bottom: 1px solid var(--line); }
   .auth-tab {
     flex: 1;
@@ -243,11 +220,7 @@
     transition: 0.25s;
     background: var(--surface-2);
   }
-  .auth-tab.active {
-    color: var(--accent);
-    border-bottom: 3px solid var(--accent);
-    background: var(--surface);
-  }
+  .auth-tab.active { color: var(--accent); border-bottom: 3px solid var(--accent); background: var(--surface); }
   .auth-body { padding: 28px 24px; }
   .auth-input {
     width: 100%;
@@ -262,12 +235,7 @@
     transition: 0.25s;
   }
   .auth-input::placeholder { color: var(--text-dim); opacity: 0.7; }
-  .auth-input:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-dim);
-    background: var(--surface);
-  }
+  .auth-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); background: var(--surface); }
   .auth-btn-primary {
     width: 100%;
     padding: 15px;
@@ -310,19 +278,8 @@
     width: 100%;
     margin: 0 auto;
   }
-  .brand-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-  }
-  .brand-dot {
-    width: 10px;
-    height: 24px;
-    border-radius: 4px;
-    background: var(--accent-grad);
-    box-shadow: var(--accent-glow);
-  }
+  .brand-row { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .brand-dot { width: 10px; height: 24px; border-radius: 4px; background: var(--accent-grad); box-shadow: var(--accent-glow); }
   h1 {
     font-family: 'Barlow Condensed', sans-serif;
     font-weight: 800;
@@ -332,11 +289,7 @@
     text-transform: uppercase;
     color: var(--text);
   }
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
   .logout-btn {
     background: var(--surface-2);
     border: 1px solid var(--line);
@@ -358,44 +311,11 @@
     max-width: 540px;
     width: 100%;
   }
-  .tabs {
-    display: flex;
-    gap: 6px;
-    margin: 0 auto;
-    max-width: 540px;
-    width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    text-align: center;
-    padding: 11px 14px 13px 14px;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 15px;
-    color: var(--text-dim);
-    border-bottom: 3px solid transparent;
-    cursor: pointer;
-    letter-spacing: 0.7px;
-    text-transform: uppercase;
-    white-space: nowrap;
-    transition: 0.2s;
-  }
-  .tab:hover { color: var(--text); }
-  .tab.active {
-    color: var(--accent);
-    border-bottom: 3px solid var(--accent);
-  }
 
   main { padding: 18px 16px 0 16px; max-width: 540px; margin: 0 auto; }
   .day-note { color: var(--text-dim); font-size: 13px; margin: 8px 2px 16px 2px; line-height: 1.6; }
 
-  /* --- ANA MENÜ (HOME DASHBOARD) VE DİKEY LİSTE TASARIMI --- */
+  /* --- ANA MENÜ KARTLARI --- */
   .home-hero {
     background: linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(6, 182, 212, 0.08) 100%);
     border: 1px solid var(--accent);
@@ -417,11 +337,7 @@
     margin: 0 0 4px 0;
     color: var(--text);
   }
-  .home-hero-sub {
-    font-size: 13px;
-    color: var(--text-dim);
-    margin: 0;
-  }
+  .home-hero-sub { font-size: 13px; color: var(--text-dim); margin: 0; }
   .home-stat-pill {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -430,25 +346,11 @@
     text-align: center;
     min-width: 92px;
   }
-  .home-stat-num {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--accent);
-  }
-  .home-stat-label {
-    font-size: 10.5px;
-    color: var(--text-dim);
-    text-transform: uppercase;
-    font-weight: 600;
-    margin-top: 2px;
-  }
+  .home-stat-num { font-family: 'IBM Plex Mono', monospace; font-size: 20px; font-weight: 700; color: var(--accent); }
+  .home-stat-label { font-size: 10.5px; color: var(--text-dim); text-transform: uppercase; font-weight: 600; margin-top: 2px; }
 
-  .menu-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
+  .menu-stack, .program-list-stack { display: flex; flex-direction: column; gap: 12px; }
+  .program-list-stack { margin-top: 8px; }
   .menu-card {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -467,27 +369,14 @@
   .menu-card::before {
     content: '';
     position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
+    left: 0; top: 0; bottom: 0;
     width: 4px;
     background: var(--accent-grad);
     opacity: 0.85;
-    transition: width 0.2s ease;
   }
-  .menu-card:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
-  }
-  .menu-card:active {
-    transform: scale(0.99);
-  }
-  .menu-card-left {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    min-width: 0;
-  }
+  .menu-card:hover, .program-list-item:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .menu-card:active, .program-list-item:active { transform: scale(0.99); }
+  .menu-card-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
   .menu-card-icon {
     width: 44px;
     height: 44px;
@@ -500,13 +389,9 @@
     flex-shrink: 0;
   }
   .menu-card-icon svg {
-    width: 22px;
-    height: 22px;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    fill: none;
+    width: 22px; height: 22px;
+    stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; fill: none;
   }
   .menu-card-title {
     font-family: 'Barlow Condensed', sans-serif;
@@ -517,15 +402,9 @@
     color: var(--text);
     margin: 0 0 3px 0;
   }
-  .menu-card-desc {
-    font-size: 12.5px;
-    color: var(--text-dim);
-    margin: 0;
-    line-height: 1.4;
-  }
+  .menu-card-desc { font-size: 12.5px; color: var(--text-dim); margin: 0; line-height: 1.4; }
   .menu-card-arrow {
-    width: 34px;
-    height: 34px;
+    width: 34px; height: 34px;
     border-radius: 10px;
     background: var(--surface-2);
     border: 1px solid var(--line);
@@ -536,19 +415,13 @@
     flex-shrink: 0;
     transition: 0.2s;
   }
-  .menu-card:hover .menu-card-arrow {
+  .menu-card:hover .menu-card-arrow, .program-list-item:hover .menu-card-arrow {
     background: var(--accent);
     color: var(--btn-text);
     border-color: var(--accent);
   }
 
   /* --- ANTRENMAN LİSTELERİM DİKEY KARTLARI --- */
-  .program-list-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 8px;
-  }
   .program-list-item {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -563,18 +436,7 @@
     box-shadow: var(--card-shadow);
     transition: all 0.2s ease;
   }
-  .program-list-item:hover {
-    border-color: var(--accent);
-    background: var(--surface-2);
-    transform: translateY(-2px);
-  }
-  .program-list-item:active {
-    transform: scale(0.99);
-  }
-  .program-list-info {
-    min-width: 0;
-    flex: 1;
-  }
+  .program-list-info { min-width: 0; flex: 1; }
   .program-list-name {
     font-family: 'Barlow Condensed', sans-serif;
     font-size: 22px;
@@ -594,19 +456,8 @@
     font-size: 11.5px;
     color: var(--text-dim);
   }
-  .program-badge {
-    background: var(--accent-dim);
-    color: var(--accent);
-    padding: 3px 9px;
-    border-radius: 8px;
-    font-weight: 600;
-  }
-  .program-list-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
+  .program-badge { background: var(--accent-dim); color: var(--accent); padding: 3px 9px; border-radius: 8px; font-weight: 600; }
+  .program-list-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
   /* ALT SEKMELER (GÜN 1, GÜN 2...) */
   .sub-tabs-container {
@@ -672,11 +523,7 @@
     border-radius: 10px;
     padding: 6px;
   }
-  .program-title .edit-btn:hover {
-    color: var(--accent);
-    border-color: var(--accent);
-    background: var(--accent-dim);
-  }
+  .program-title .edit-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
 
   .program-controls { display: flex; gap: 8px; }
   .program-controls button {
@@ -699,11 +546,7 @@
     box-shadow: var(--accent-glow);
   }
   .program-controls .btn-share:active { transform: scale(0.95); }
-  .program-controls .btn-del:hover {
-    background: var(--warn);
-    color: #fff;
-    border-color: var(--warn);
-  }
+  .program-controls .btn-del:hover { background: var(--warn); color: #fff; border-color: var(--warn); }
 
   /* ANTRENMANI BAŞLAT BUTONU */
   .start-workout-btn {
@@ -755,7 +598,6 @@
     border-bottom: 1px dashed var(--line);
     font-weight: 600;
   }
-  .block-label.first { margin-top: 4px; }
   .card {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -763,7 +605,6 @@
     padding: 18px;
     margin-bottom: 14px;
     box-shadow: var(--card-shadow);
-    transition: transform 0.2s, border-color 0.2s;
   }
   .card.superset { border-left: 4px solid var(--accent); }
   .row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
@@ -774,7 +615,6 @@
   .link-btn {
     font-size: 11.5px;
     color: var(--text-dim);
-    text-decoration: none;
     border: 1px solid var(--line);
     border-radius: 20px;
     padding: 6px 13px;
@@ -824,14 +664,13 @@
     border: none;
     background: transparent;
     color: var(--accent);
-    padding: 0;
-    margin: 0;
+    padding: 0; margin: 0;
     outline: none;
     -moz-appearance: textfield;
     letter-spacing: 0.5px;
   }
   .wnum-input::-webkit-outer-spin-button, .wnum-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .wnum-input:focus { border-bottom: 2px solid var(--accent); border-radius: 0; }
+  .wnum-input:focus { border-bottom: 2px solid var(--accent); }
   .weight-unit { font-size: 13px; color: var(--text-dim); margin-left: 4px; font-weight: 600; }
 
   .sets-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
@@ -855,8 +694,7 @@
   }
   .set-btn .dots { display: flex; gap: 6px; }
   .set-dot {
-    width: 10px;
-    height: 10px;
+    width: 10px; height: 10px;
     border-radius: 50%;
     background: var(--surface);
     border: 1px solid var(--line-strong);
@@ -870,8 +708,7 @@
   }
   .set-btn.complete { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
   .set-reset {
-    width: 46px;
-    height: 46px;
+    width: 46px; height: 46px;
     border-radius: 12px;
     border: 1px solid var(--line);
     background: var(--surface-2);
@@ -942,10 +779,9 @@
   .save-btn:hover { background: var(--accent-dim); color: var(--accent); }
   .save-btn:active { transform: scale(0.98); }
   .save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
   .save-toast { text-align: center; color: var(--accent); font-size: 13px; font-weight: 600; margin-top: 10px; min-height: 20px; }
 
-  /* GEÇMİŞ KARTLARI */
+  /* GEÇMİŞ VE TOPLULUK KARTLARI */
   .hist-empty {
     text-align: center;
     color: var(--text-dim);
@@ -956,7 +792,7 @@
     border: 1px dashed var(--line);
     border-radius: 18px;
   }
-  .hist-card {
+  .hist-card, .comm-card {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 18px;
@@ -1006,15 +842,6 @@
   .hist-ex-name { color: var(--text); font-weight: 500; }
   .hist-ex-stats { font-family: 'IBM Plex Mono', monospace; color: var(--accent); font-weight: 600; font-size: 13px; white-space: nowrap; margin-left: 10px; }
 
-  /* TOPLULUK KARTLARI */
-  .comm-card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 18px;
-    margin-bottom: 16px;
-    box-shadow: var(--card-shadow);
-  }
   .comm-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .comm-author { font-size: 13px; color: var(--text-dim); font-weight: 500; }
   .comm-author b { color: var(--accent); font-weight: 700; }
@@ -1079,8 +906,7 @@
     padding: 4px;
   }
   .count-stepper button {
-    width: 40px;
-    height: 40px;
+    width: 40px; height: 40px;
     border-radius: 8px;
     background: var(--surface);
     border: 1px solid var(--line);
@@ -1105,7 +931,6 @@
     letter-spacing: 0.5px;
     padding: 6px 0;
     outline: none;
-    transition: 0.2s;
   }
   .day-name-input::placeholder { color: var(--text-dim); opacity: 0.6; }
   .day-card { margin-bottom: 20px; }
@@ -1167,8 +992,7 @@
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
-    width: 34px;
-    height: 32px;
+    width: 34px; height: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1176,8 +1000,7 @@
   }
   .move-btn:hover { background: var(--surface-3); color: var(--text); border-color: var(--accent); }
   .ex-remove {
-    width: 34px;
-    height: 32px;
+    width: 34px; height: 32px;
     padding: 0;
     display: flex;
     align-items: center;
@@ -1243,7 +1066,7 @@
     padding: 3px 9px;
     border-radius: 10px;
   }
-  .picker-ex-list { display: none; max-height: 400px; overflow-y: auto; }
+  .picker-ex-list { display: none; max-height: 360px; overflow-y: auto; }
   .picker-ex-list.open { display: block; }
   .picker-ex-item {
     padding: 14px 16px;
@@ -1312,9 +1135,7 @@
     outline: none;
   }
   .save-name-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
-
   .editor-btn-container { display: flex; flex-direction: column; gap: 10px; width: 100%; }
-
   .save-name-btn {
     width: 100%;
     background: var(--accent-grad);
@@ -1334,7 +1155,6 @@
   }
   .save-name-btn:active { transform: scale(0.97); }
   .save-name-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
   .clear-draft-btn {
     width: 100%;
     background: var(--surface-2);
@@ -1352,7 +1172,7 @@
   }
   .clear-draft-btn:hover { background: var(--warn-dim); color: var(--warn); border-color: var(--warn); }
 
-  /* GÖRSEL ANALİZ & PROFESYONEL ANATOMİ STİLLERİ */
+  /* GÖRSEL ANALİZ & ANATOMİ */
   .analysis-section { margin-top: 28px; margin-bottom: 24px; }
   .analysis-title {
     font-family: 'Barlow Condensed', sans-serif;
@@ -1370,12 +1190,11 @@
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 18px;
-    padding: 24px 0px;
+    padding: 24px 0;
     box-shadow: var(--card-shadow);
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
   }
   .anatomy-label-title {
     text-align: center;
@@ -1386,10 +1205,8 @@
     margin-bottom: 16px;
     letter-spacing: 1px;
   }
-
   .human-shape { stroke: var(--surface); stroke-width: 2.5px; transition: fill 0.4s ease; stroke-linecap: round; stroke-linejoin: round; }
   .human-base { fill: var(--surface-3); stroke: var(--surface); stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round; }
-
   .svg-text-title { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
   .svg-text-body { font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600; }
   .svg-line { stroke-width: 1.5; stroke-dasharray: 2 4; stroke: var(--line-strong); fill: none; }
@@ -1399,10 +1216,7 @@
   /* --- ODAKLI ANTRENMAN MODU --- */
   #workout-mode-screen {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    top: 0; left: 0; width: 100%; height: 100%;
     background: var(--bg);
     z-index: 9999;
     display: flex;
@@ -1438,13 +1252,10 @@
   }
   .wm-end-btn:active { transform: scale(0.95); }
   .wm-end-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
   .wm-carousel { flex: 1; position: relative; overflow: hidden; width: 100%; }
   .wm-track {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
+    top: 0; left: 0; right: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1468,16 +1279,12 @@
     flex-shrink: 0;
   }
   .wm-card.active { transform: scale(1); pointer-events: auto; opacity: 1; z-index: 3; }
-  .wm-card.prev { transform: scale(0.9); pointer-events: none; opacity: 0.35; z-index: 1; }
-  .wm-card.next { transform: scale(0.9); pointer-events: none; opacity: 0.35; z-index: 1; }
-
+  .wm-card.prev, .wm-card.next { transform: scale(0.9); pointer-events: none; opacity: 0.35; z-index: 1; }
   .wm-prev-btn {
     position: absolute;
-    top: -38px;
-    left: 50%;
+    top: -38px; left: 50%;
     transform: translateX(-50%);
-    width: 80%;
-    height: 32px;
+    width: 80%; height: 32px;
     background: var(--surface-3);
     color: var(--text);
     border: 1px solid var(--line);
@@ -1493,7 +1300,6 @@
     justify-content: center;
     opacity: 0;
     pointer-events: none;
-    z-index: 0;
     transition: opacity 0.3s ease;
   }
   .wm-prev-btn.show { opacity: 1; pointer-events: auto; z-index: 5; }
@@ -1517,19 +1323,15 @@
     text-transform: uppercase;
   }
   .wm-skip-btn:hover { border-color: var(--accent); color: var(--text); background: var(--surface-3); }
-
   .wm-progress-container { padding: 24px 20px; background: var(--surface); border-top: 1px solid var(--line); z-index: 10; }
   .wm-progress-bar-bg { width: 100%; height: 12px; background: var(--surface-2); border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
   .wm-progress-bar-fill { height: 100%; background: var(--accent-grad); width: 0%; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
-  .wm-progress-text { text-align: center; font-size: 14px; font-weight: 700; color: var(--text); margin-top: 10px; transition: 0.2s; }
+  .wm-progress-text { text-align: center; font-size: 14px; font-weight: 700; color: var(--text); margin-top: 10px; }
 
-  /* --- UYGULAMA İÇİ GÖRSEL ARAMA PENCERESİ VE MODALLAR --- */
+  /* --- MODALLAR VE TOAST --- */
   .ex-modal {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(9, 13, 22, 0.82);
     backdrop-filter: blur(8px);
     z-index: 100000;
@@ -1563,8 +1365,7 @@
     background: var(--surface-2);
     border: 1px solid var(--line);
     color: var(--text);
-    width: 34px;
-    height: 34px;
+    width: 34px; height: 34px;
     border-radius: 10px;
     font-weight: bold;
     cursor: pointer;
@@ -1591,11 +1392,9 @@
   }
   .ex-modal-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
 
-  /* BİLDİRİM TOAST */
   #global-toast {
     position: fixed;
-    bottom: 24px;
-    left: 50%;
+    bottom: 24px; left: 50%;
     transform: translateX(-50%) translateY(20px);
     background: var(--surface);
     color: var(--text);
@@ -1610,10 +1409,7 @@
     pointer-events: none;
     transition: opacity 0.25s ease, transform 0.25s ease;
   }
-  #global-toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+  #global-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
 </style>
@@ -1657,7 +1453,6 @@
       <button class="auth-btn-primary" onclick="signUp()">Hesap Oluştur</button>
     </div>
 
-    <!-- ŞİFRE SIFIRLAMA FORMU -->
     <div id="update-password-form" style="display:none;">
       <div style="font-size:14px; margin-bottom:12px; font-weight:600; text-align:center; color:var(--accent);">Lütfen yeni şifrenizi belirleyin.</div>
       <input type="password" id="new-password" class="auth-input" placeholder="Yeni Şifre (En az 6 karakter)" />
@@ -1759,28 +1554,25 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 let currentUser = null;
 let currentUsername = "";
 let cloudData = { weights: {}, custom_program: null, saved_programs: [], session_state: {} };
+let pageIntervals = [];
+
+function clearPageIntervals() {
+  pageIntervals.forEach(id => clearInterval(id));
+  pageIntervals = [];
+}
 
 // Güvenli Storage Yardımcıları
 function safeGetStorage(type, key) {
-  try {
-    const store = type === 'session' ? window.sessionStorage : window.localStorage;
-    return store.getItem(key);
-  } catch (e) { return null; }
+  try { return (type === 'session' ? window.sessionStorage : window.localStorage).getItem(key); } catch (e) { return null; }
 }
 function safeSetStorage(type, key, val) {
-  try {
-    const store = type === 'session' ? window.sessionStorage : window.localStorage;
-    store.setItem(key, val);
-  } catch (e) {}
+  try { (type === 'session' ? window.sessionStorage : window.localStorage).setItem(key, val); } catch (e) {}
 }
 function safeRemoveStorage(type, key) {
-  try {
-    const store = type === 'session' ? window.sessionStorage : window.localStorage;
-    store.removeItem(key);
-  } catch (e) {}
+  try { (type === 'session' ? window.sessionStorage : window.localStorage).removeItem(key); } catch (e) {}
 }
 
-// Zarif SVG İkonlar (Kalem ve Ev İkonu Elegance Stili)
+// Zarif SVG İkonlar
 const PENCIL_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>`;
 const HOME_SVG = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20V9.5z"></path><polyline points="9 21.5 9 13 15 13 15 21.5"></polyline></svg>`;
 const LIST_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>`;
@@ -1795,17 +1587,14 @@ function syncMobileThemeBar(isLight) {
 
   const metaTheme = document.getElementById('meta-theme-color');
   if (metaTheme) metaTheme.setAttribute('content', bgHex);
-
   const metaScheme = document.getElementById('meta-color-scheme');
   if (metaScheme) metaScheme.setAttribute('content', isLight ? 'light' : 'dark');
-
   const metaApple = document.getElementById('meta-apple-status');
   if (metaApple) metaApple.setAttribute('content', isLight ? 'default' : 'black-translucent');
 }
 
 function applySavedTheme() {
-  const t = safeGetStorage('local', 'trakTheme');
-  syncMobileThemeBar(t === 'light');
+  syncMobileThemeBar(safeGetStorage('local', 'trakTheme') === 'light');
 }
 function toggleTheme() {
   const isLight = !document.body.classList.contains('light-theme');
@@ -1848,23 +1637,18 @@ const appScreen = document.getElementById('app-screen');
 const authMsg = document.getElementById('auth-msg');
 
 function showMsg(text, isError = false) {
-  authMsg.textContent = text; authMsg.className = isError ? 'msg-error' : 'msg-success';
+  authMsg.textContent = text;
+  authMsg.className = isError ? 'msg-error' : 'msg-success';
 }
 
 function switchAuth(mode) {
   authMsg.textContent = '';
   document.getElementById('back-to-login-btn').style.display = 'none';
-  if(mode === 'login') {
-    document.getElementById('tab-login').classList.add('active');
-    document.getElementById('tab-signup').classList.remove('active');
-    document.getElementById('login-form').style.display = 'block';
-    document.getElementById('signup-form').style.display = 'none';
-  } else {
-    document.getElementById('tab-signup').classList.add('active');
-    document.getElementById('tab-login').classList.remove('active');
-    document.getElementById('signup-form').style.display = 'block';
-    document.getElementById('login-form').style.display = 'none';
-  }
+  const isLogin = mode === 'login';
+  document.getElementById('tab-login').classList.toggle('active', isLogin);
+  document.getElementById('tab-signup').classList.toggle('active', !isLogin);
+  document.getElementById('login-form').style.display = isLogin ? 'block' : 'none';
+  document.getElementById('signup-form').style.display = isLogin ? 'none' : 'block';
 }
 
 function resetAuthUI() {
@@ -1874,7 +1658,7 @@ function resetAuthUI() {
 
 document.addEventListener('DOMContentLoaded', () => {
   const savedEmail = safeGetStorage('local', 'rememberedEmail');
-  if(savedEmail) {
+  if (savedEmail) {
     document.getElementById('login-email').value = savedEmail;
     document.getElementById('remember-me').checked = true;
   }
@@ -1896,9 +1680,9 @@ async function signUp() {
     showMsg('Kayıt Hatası: ' + error.message, true);
   } else {
     showMsg('Kayıt başarılı! Otomatik giriş yapılıyor...', false);
-    if(data.user) {
-      await supabaseClient.from('profiles').upsert([{ id: data.user.id, username: username, email: email }]);
-      await supabaseClient.auth.signInWithPassword({ email: email, password: password });
+    if (data.user) {
+      await supabaseClient.from('profiles').upsert([{ id: data.user.id, username, email }]);
+      await supabaseClient.auth.signInWithPassword({ email, password });
     }
   }
 }
@@ -1909,12 +1693,8 @@ async function signIn() {
   const remember = document.getElementById('remember-me').checked;
 
   if (!email || !password) return showMsg('Lütfen e-posta ve şifrenizi girin.', true);
-
-  if (remember) {
-    safeSetStorage('local', 'rememberedEmail', email);
-  } else {
-    safeRemoveStorage('local', 'rememberedEmail');
-  }
+  if (remember) safeSetStorage('local', 'rememberedEmail', email);
+  else safeRemoveStorage('local', 'rememberedEmail');
 
   authMsg.textContent = 'Giriş yapılıyor...';
   const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
@@ -1923,9 +1703,7 @@ async function signIn() {
 
 async function resetPassword() {
   const email = document.getElementById('login-email').value.trim();
-  if (!email) {
-    return showMsg('Lütfen şifresini unuttuğunuz e-posta adresini yukarıya yazın.', true);
-  }
+  if (!email) return showMsg('Lütfen şifresini unuttuğunuz e-posta adresini yukarıya yazın.', true);
   authMsg.textContent = 'Sıfırlama bağlantısı gönderiliyor...';
   const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.href });
 
@@ -1957,20 +1735,23 @@ async function updatePassword() {
 }
 
 async function signOut() {
+  clearPageIntervals();
   await supabaseClient.auth.signOut();
   document.getElementById('login-password').value = '';
-  if (!document.getElementById('remember-me').checked) { document.getElementById('login-email').value = ''; }
-  document.getElementById('signup-username').value = ''; document.getElementById('signup-email').value = '';
-  document.getElementById('signup-password').value = ''; document.getElementById('signup-password-confirm').value = '';
+  if (!document.getElementById('remember-me').checked) document.getElementById('login-email').value = '';
+  document.getElementById('signup-username').value = '';
+  document.getElementById('signup-email').value = '';
+  document.getElementById('signup-password').value = '';
+  document.getElementById('signup-password-confirm').value = '';
   authMsg.textContent = '';
   document.getElementById('back-to-login-btn').style.display = 'none';
 }
 
 // --- NAVİGASYON DURUMU ---
-// Sekmeler: 0 = Ana Menü, 1 = Antrenman Listelerim, 2 = Geçmiş, 3 = Oluştur, 4 = Topluluk
+// 0 = Ana Menü, 1 = Antrenman Listelerim, 2 = Geçmiş, 3 = Oluştur, 4 = Topluluk
 let currentDay = 0;
 let currentSubDay = 0;
-let selectedProgramId = null; // Antrenman Listelerim içinde tıklanan aktif programın ID'si
+let selectedProgramId = null;
 let communityListCache = [];
 let viewingCommunityProgram = null;
 
@@ -1982,8 +1763,10 @@ supabaseClient.auth.onAuthStateChange(async (event, session) => {
     isRecoveryMode = true;
     authScreen.style.display = 'block'; appScreen.style.display = 'none';
     document.querySelector('.auth-tabs-container').style.display = 'none';
-    document.getElementById('login-form').style.display = 'none'; document.getElementById('signup-form').style.display = 'none';
-    document.getElementById('back-to-login-btn').style.display = 'none'; document.getElementById('update-password-form').style.display = 'block';
+    document.getElementById('login-form').style.display = 'none';
+    document.getElementById('signup-form').style.display = 'none';
+    document.getElementById('back-to-login-btn').style.display = 'none';
+    document.getElementById('update-password-form').style.display = 'block';
     showMsg('Lütfen yeni şifrenizi belirleyip kaydedin.', false);
     return;
   }
@@ -1994,34 +1777,37 @@ supabaseClient.auth.onAuthStateChange(async (event, session) => {
     hasInitialized = true;
 
     const { data: profileArray } = await supabaseClient.from('profiles').select('username').eq('id', currentUser.id);
-    if(profileArray && profileArray.length > 0) currentUsername = profileArray[0].username;
+    if (profileArray && profileArray.length > 0) currentUsername = profileArray[0].username;
 
     const { data: uDataArray } = await supabaseClient.from('user_data').select('*').eq('user_id', currentUser.id);
-
-    if(uDataArray && uDataArray.length > 0) {
+    if (uDataArray && uDataArray.length > 0) {
       const uData = uDataArray[0];
-      cloudData = { weights: uData.weights || {}, custom_program: uData.custom_program || null, saved_programs: uData.saved_programs || [], session_state: uData.session_state || {} };
+      cloudData = {
+        weights: uData.weights || {},
+        custom_program: uData.custom_program || null,
+        saved_programs: uData.saved_programs || [],
+        session_state: uData.session_state || {}
+      };
     } else {
       cloudData = { weights: {}, custom_program: null, saved_programs: [], session_state: {} };
     }
 
-    authScreen.style.display = 'none'; appScreen.style.display = 'block';
+    authScreen.style.display = 'none';
+    appScreen.style.display = 'block';
 
     const displayUser = currentUsername || currentUser.email.split('@')[0];
     document.getElementById('user-greeting').innerHTML = `Hoş geldin, <b style="color:var(--accent); font-family:'IBM Plex Mono'; font-size:14px;">@${displayUser}</b>`;
 
-    let savedTab = parseInt(safeGetStorage('session', 'currentTab'));
-    let savedProgId = safeGetStorage('session', 'selectedProgramId');
-    if (isNaN(savedTab)) {
-      currentDay = 0;
-    } else {
-      currentDay = Math.min(Math.max(0, savedTab), getTabLabels().length - 1);
-    }
-    selectedProgramId = savedProgId || null;
+    const savedTab = parseInt(safeGetStorage('session', 'currentTab'));
+    currentDay = isNaN(savedTab) ? 0 : Math.min(Math.max(0, savedTab), 4);
+    selectedProgramId = safeGetStorage('session', 'selectedProgramId') || null;
 
     checkActiveWorkout();
   } else if (!isRecoveryMode) {
-    currentUser = null; hasInitialized = false; authScreen.style.display = 'block'; appScreen.style.display = 'none';
+    currentUser = null;
+    hasInitialized = false;
+    authScreen.style.display = 'block';
+    appScreen.style.display = 'none';
   }
 });
 
@@ -2034,7 +1820,7 @@ let currentImgQuery = '';
 
 let resizeTimeout;
 window.addEventListener('resize', () => {
-  if(document.getElementById('workout-mode-screen').style.display === 'flex') {
+  if (document.getElementById('workout-mode-screen').style.display === 'flex') {
     clearTimeout(resizeTimeout);
     resizeTimeout = setTimeout(alignWMTrack, 100);
   }
@@ -2042,10 +1828,8 @@ window.addEventListener('resize', () => {
 
 let cloudSaveTimeout = null;
 function requestCloudSave() {
-  if(cloudSaveTimeout) clearTimeout(cloudSaveTimeout);
-  cloudSaveTimeout = setTimeout(() => {
-    saveCloudData();
-  }, 2500);
+  if (cloudSaveTimeout) clearTimeout(cloudSaveTimeout);
+  cloudSaveTimeout = setTimeout(() => { saveCloudData(); }, 1200);
 }
 
 function saveActiveWorkoutState() {
@@ -2053,7 +1837,7 @@ function saveActiveWorkoutState() {
     const data = {
       dayObj: wmCurrentDayObj,
       activeIndex: wmActiveIndex,
-      state: wmState.map(s => ({...s, timerInterval: null})),
+      state: wmState.map(s => ({ ...s, timerInterval: null })),
       startTime: wmGlobalStartTime
     };
     safeSetStorage('local', 'activeWorkout_' + currentUser.id, JSON.stringify(data));
@@ -2062,33 +1846,27 @@ function saveActiveWorkoutState() {
 
 function checkActiveWorkout() {
   const saved = safeGetStorage('local', 'activeWorkout_' + currentUser.id);
-  if (saved) {
-    document.getElementById('recovery-modal').classList.add('active');
-  } else {
-    initApp();
-  }
+  if (saved) document.getElementById('recovery-modal').classList.add('active');
+  else initApp();
 }
 
 function resumeActiveWorkout() {
   document.getElementById('recovery-modal').classList.remove('active');
   const raw = safeGetStorage('local', 'activeWorkout_' + currentUser.id);
-  const saved = raw ? JSON.parse(raw) : null;
-  if(!saved) { initApp(); return; }
+  let saved = null;
+  try { saved = raw ? JSON.parse(raw) : null; } catch (e) {}
+  if (!saved) { initApp(); return; }
 
   wmCurrentDayObj = saved.dayObj;
   wmActiveIndex = saved.activeIndex;
   wmGlobalStartTime = saved.startTime;
   wmState = saved.state;
-
-  wmState.forEach(ex => {
-    ex.timerRunning = false;
-    ex.timeLeft = ex.restSeconds;
-  });
+  wmState.forEach(ex => { ex.timerRunning = false; ex.timeLeft = ex.restSeconds; });
 
   document.getElementById('app-screen').style.display = 'none';
   document.getElementById('workout-mode-screen').style.display = 'flex';
 
-  if(wmGlobalTimerInterval) clearInterval(wmGlobalTimerInterval);
+  if (wmGlobalTimerInterval) clearInterval(wmGlobalTimerInterval);
   wmGlobalTimerInterval = setInterval(() => {
     const s = Math.floor((Date.now() - wmGlobalStartTime) / 1000);
     document.getElementById('wm-global-timer').textContent = fmtTime(s);
@@ -2101,38 +1879,54 @@ function resumeActiveWorkout() {
 async function discardActiveWorkout() {
   document.getElementById('recovery-modal').classList.remove('active');
   const raw = safeGetStorage('local', 'activeWorkout_' + currentUser.id);
-  const saved = raw ? JSON.parse(raw) : null;
-  if(saved && saved.dayObj) {
-    for(let ex of saved.state){ setSetsDone(saved.dayObj.id, ex.originalIdx, ex, 0); }
+  let saved = null;
+  try { saved = raw ? JSON.parse(raw) : null; } catch (e) {}
+  if (saved && saved.dayObj) {
+    for (let ex of saved.state) setSetsDone(saved.dayObj.id, ex.originalIdx, ex, 0);
   }
   safeRemoveStorage('local', 'activeWorkout_' + currentUser.id);
   initApp();
 }
 
 function initApp() { renderTabs(); renderView(); }
-function getProgramList(){ return cloudData.saved_programs || []; }
-function getCustomProgram(){
-  if(cloudData.custom_program && cloudData.custom_program.days) return cloudData.custom_program;
-  cloudData.custom_program = { name: "", editing_id: null, days: [ { id: cpUid(), name:"Gün 1", exercises: [] } ] };
-  if(currentUser) saveCloudData();
+function getProgramList() { return cloudData.saved_programs || []; }
+function getCustomProgram() {
+  if (cloudData.custom_program && Array.isArray(cloudData.custom_program.days) && cloudData.custom_program.days.length > 0) {
+    return cloudData.custom_program;
+  }
+  cloudData.custom_program = { name: "", editing_id: null, days: [{ id: cpUid(), name: "Gün 1", exercises: [] }] };
+  if (currentUser) requestCloudSave();
   return cloudData.custom_program;
 }
 
 async function saveCloudData() {
   if (!currentUser) return;
   try {
-    const payload = { weights: cloudData.weights, custom_program: cloudData.custom_program, saved_programs: cloudData.saved_programs, session_state: cloudData.session_state };
+    const payload = {
+      weights: cloudData.weights,
+      custom_program: cloudData.custom_program,
+      saved_programs: cloudData.saved_programs,
+      session_state: cloudData.session_state
+    };
     await supabaseClient.from('user_data').upsert([{ user_id: currentUser.id, ...payload }]);
   } catch (err) { console.error('Cloud güncelleme hatası:', err); }
 }
 
-async function saveCustomProgram(prog) {
+// Debounce destekli taslak kaydetme (her tuş vuruşunda ağ kilitlemesini önler)
+function saveCustomProgram(prog, immediate = false) {
   cloudData.custom_program = prog;
-  await saveCloudData();
+  if (immediate) return saveCloudData();
+  requestCloudSave();
 }
 
-function getTabLabels(){
+function getTabLabels() {
   return ['Ana Menü', 'Antrenman Listelerim', 'Geçmiş', 'Oluştur', 'Topluluk'];
+}
+
+function renderTabs() {
+  const labels = getTabLabels();
+  if (currentDay >= labels.length || currentDay < 0) currentDay = 0;
+  safeSetStorage('session', 'currentTab', currentDay);
 }
 
 function goHomeMenu() {
@@ -2164,7 +1958,6 @@ function openSpecificProgram(progId) {
   renderView();
 }
 
-// Her sayfanın üstünde zarif Ev ikonu ile Ana Menüye Dön barı oluşturur
 function createPageTopNav(sectionTitle, extraBackConfig = null) {
   const nav = document.createElement('div');
   nav.className = 'page-top-nav';
@@ -2196,31 +1989,22 @@ function createPageTopNav(sectionTitle, extraBackConfig = null) {
   return nav;
 }
 
-function renderTabs(){
-  const labels = getTabLabels();
-  if(currentDay >= labels.length) currentDay = 0;
-  safeSetStorage('session', 'currentTab', currentDay);
+function renderView() {
+  clearPageIntervals();
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+
+  if (currentDay === 0) renderHomeMenu();
+  else if (currentDay === 1) renderWorkoutListsSection();
+  else if (currentDay === 2) renderHistory();
+  else if (currentDay === 3) renderBuilder();
+  else renderCommunity();
 }
 
-function renderView(){
-  const main = document.getElementById('main'); main.innerHTML = '';
-
-  if(currentDay === 0) {
-    renderHomeMenu();
-  } else if(currentDay === 1) {
-    renderWorkoutListsSection();
-  } else if(currentDay === 2) {
-    renderHistory();
-  } else if(currentDay === 3) {
-    renderBuilder();
-  } else {
-    renderCommunity();
-  }
-}
-
-// --- ANA MENÜ (HOME DASHBOARD) ---
+// --- ANA MENÜ ---
 function renderHomeMenu() {
   const main = document.getElementById('main');
+  main.innerHTML = '';
   const programs = getProgramList();
   let totalDays = 0;
   programs.forEach(p => { if (p.days) totalDays += p.days.length; });
@@ -2291,9 +2075,10 @@ function renderHomeMenu() {
   main.appendChild(stack);
 }
 
-// --- ANTRENMAN LİSTELERİM BÖLÜMÜ (ALT ALTA LİSTE VEYA SEÇİLİ PROGRAM) ---
+// --- ANTRENMAN LİSTELERİM ---
 function renderWorkoutListsSection() {
   const main = document.getElementById('main');
+  main.innerHTML = '';
   const programs = getProgramList();
 
   if (selectedProgramId) {
@@ -2301,10 +2086,9 @@ function renderWorkoutListsSection() {
     if (found) {
       renderProgramView(found);
       return;
-    } else {
-      selectedProgramId = null;
-      safeRemoveStorage('session', 'selectedProgramId');
     }
+    selectedProgramId = null;
+    safeRemoveStorage('session', 'selectedProgramId');
   }
 
   main.appendChild(createPageTopNav('<b>Antrenman Listelerim</b>'));
@@ -2320,8 +2104,9 @@ function renderWorkoutListsSection() {
     emptyDiv.innerHTML = `
       <div style="font-family:'Barlow Condensed'; font-size:22px; font-weight:700; color:var(--text); margin-bottom:8px; text-transform:uppercase;">Henüz Kayıtlı Programınız Yok</div>
       <div style="margin-bottom:18px;">Kendi antrenman programınızı oluşturabilir veya topluluktan hazır bir program kopyalayabilirsiniz.</div>
-      <button class="auth-btn-primary" style="max-width:240px; margin:0 auto;" onclick="currentDay=3; currentSubDay=0; renderTabs(); renderView();">+ Yeni Program Oluştur</button>
+      <button class="auth-btn-primary" style="max-width:240px; margin:0 auto;">+ Yeni Program Oluştur</button>
     `;
+    emptyDiv.querySelector('button').onclick = () => { currentDay = 3; currentSubDay = 0; renderTabs(); renderView(); };
     main.appendChild(emptyDiv);
     return;
   }
@@ -2329,7 +2114,7 @@ function renderWorkoutListsSection() {
   const listStack = document.createElement('div');
   listStack.className = 'program-list-stack';
 
-  programs.forEach((prog) => {
+  programs.forEach(prog => {
     const dayCount = prog.days ? prog.days.length : 0;
     let exCount = 0;
     const dayNames = [];
@@ -2344,7 +2129,7 @@ function renderWorkoutListsSection() {
     item.className = 'program-list-item';
     item.innerHTML = `
       <div class="program-list-info">
-        <div class="program-list-name">${prog.name}</div>
+        <div class="program-list-name"></div>
         <div class="program-list-meta">
           <span class="program-badge">${dayCount} Gün</span>
           <span>${exCount} Hareket</span>
@@ -2356,16 +2141,14 @@ function renderWorkoutListsSection() {
         <div class="menu-card-arrow">→</div>
       </div>
     `;
+    item.querySelector('.program-list-name').textContent = prog.name;
 
     item.querySelector('.edit-quick-btn').addEventListener('click', (e) => {
       e.stopPropagation();
       promptEditProgram(prog);
     });
 
-    item.addEventListener('click', () => {
-      openSpecificProgram(prog.id);
-    });
-
+    item.addEventListener('click', () => openSpecificProgram(prog.id));
     listStack.appendChild(item);
   });
 
@@ -2377,8 +2160,11 @@ function promptEditProgram(program) {
     "Bu programı düzenlemek için 'Oluştur' (Editör) sekmesine yüklemek istiyor musunuz? (Mevcut taslağınızın üzerine yazılacaktır)",
     async () => {
       const progClone = JSON.parse(JSON.stringify(program));
-      progClone.days.forEach(d => {
-        d.name = d.name || d.title || d.shortLabel || '';
+      progClone.days.forEach((d, dIdx) => {
+        const resolvedName = (d.name !== undefined && d.name !== '') ? d.name : (d.title || d.shortLabel || `Gün ${dIdx + 1}`);
+        d.name = resolvedName;
+        d.title = resolvedName;
+        d.shortLabel = resolvedName;
         if (d.exercises) {
           d.exercises.forEach((ex, idx) => {
             if (ex.id === undefined) ex.id = idx.toString();
@@ -2388,7 +2174,7 @@ function promptEditProgram(program) {
 
       cloudData.custom_program = progClone;
       cloudData.custom_program.editing_id = program.id;
-      await saveCloudData();
+      await saveCustomProgram(cloudData.custom_program, true);
       currentDay = 3;
       currentSubDay = 0;
       renderTabs();
@@ -2398,43 +2184,61 @@ function promptEditProgram(program) {
   );
 }
 
-function parseSetsTotal(sr){
-  if(!sr) return 3; if(typeof sr === 'number') return sr;
+function parseSetsTotal(sr) {
+  if (!sr) return 3;
+  if (typeof sr === 'number') return sr;
   const m = String(sr).match(/^(\d+)\s*x/i) || String(sr).match(/^(\d+)/);
   return m ? parseInt(m[1], 10) : 3;
 }
-function parseRestSeconds(rt){
-  const nums=[]; let m; const re=/(\d+(?:\.\d+)?)\s*(dk|sn)/gi;
-  while((m=re.exec(rt))!==null){ nums.push(m[2].toLowerCase()==='dk'?parseFloat(m[1])*60:parseFloat(m[1])); }
-  return nums.length?Math.round(nums.reduce((a,b)=>a+b,0)/nums.length):parseFloat(rt) || 90;
+function parseRestSeconds(rt) {
+  const nums = [];
+  let m;
+  const re = /(\d+(?:\.\d+)?)\s*(dk|sn)/gi;
+  while ((m = re.exec(rt)) !== null) {
+    nums.push(m[2].toLowerCase() === 'dk' ? parseFloat(m[1]) * 60 : parseFloat(m[1]));
+  }
+  return nums.length ? Math.round(nums.reduce((a, b) => a + b, 0) / nums.length) : parseFloat(rt) || 90;
 }
-function fmtTime(s){
-  s=Math.max(0,Math.round(s)); const h = Math.floor(s/3600); const m=Math.floor((s%3600)/60); const sec = s%60;
-  if (h > 0) return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
-  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+function fmtTime(s) {
+  s = Math.max(0, Math.round(s));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  if (h > 0) return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
 }
 function calcExTime(setsInput, restInput) {
-  let sets = parseSetsTotal(setsInput); let restSec = parseRestSeconds(restInput || '90 sn');
-  let workSec = sets * 40; let totalRest = Math.max(0, sets - 1) * restSec;
+  const sets = parseSetsTotal(setsInput);
+  const restSec = parseRestSeconds(restInput || '90 sn');
+  const workSec = sets * 40;
+  const totalRest = Math.max(0, sets - 1) * restSec;
   return Math.ceil((workSec + totalRest) / 60);
 }
 function calcDayTime(dayObj) {
   let total = 0;
-  if(dayObj && dayObj.exercises) { dayObj.exercises.forEach(ex => { total += calcExTime(ex.sets || ex.sr, ex.rest); }); }
+  if (dayObj && dayObj.exercises) {
+    dayObj.exercises.forEach(ex => { total += calcExTime(ex.sets || ex.sr, ex.rest); });
+  }
   return total;
 }
 
 const STEP = 2.5;
-function fmt(w){ return (Number.isInteger(w) ? w : w.toFixed(1)); }
-function cpUid(){ return 'id' + Math.random().toString(36).slice(2,9) + Date.now().toString(36); }
+function fmt(w) { return Number.isInteger(w) ? w : w.toFixed(1); }
+function cpUid() { return 'id' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36); }
 
 function openImageModal(name) {
-  currentImgQuery = name; document.getElementById('ex-modal-title').textContent = name;
+  currentImgQuery = name;
+  document.getElementById('ex-modal-title').textContent = name;
   document.getElementById('ex-modal-iframe').src = "https://www.google.com/search?igu=1&tbm=isch&q=" + encodeURIComponent(name + " exercise form anatomy");
   document.getElementById('ex-modal').classList.add('active');
 }
-function closeImageModal() { document.getElementById('ex-modal').classList.remove('active'); document.getElementById('ex-modal-iframe').src = ""; }
-function openExternalImg() { window.open("https://www.google.com/search?q=" + encodeURIComponent(currentImgQuery + " exercise form anatomy") + "&tbm=isch", '_blank'); }
+function closeImageModal() {
+  document.getElementById('ex-modal').classList.remove('active');
+  document.getElementById('ex-modal-iframe').src = "";
+}
+function openExternalImg() {
+  window.open("https://www.google.com/search?q=" + encodeURIComponent(currentImgQuery + " exercise form anatomy") + "&tbm=isch", '_blank');
+}
 function openImg(name) { openImageModal(name); }
 
 function getSetsDone(dayId, idx, ex) {
@@ -2446,20 +2250,19 @@ function setSetsDone(dayId, idx, ex, value) {
   cloudData.session_state[key] = value;
   requestCloudSave();
 }
-
 function getWeight(dayId, idx, ex, fallback) {
   const key = (ex && ex.id !== undefined) ? `${dayId}_${ex.id}` : `${dayId}_${idx}`;
-  if(cloudData.weights && cloudData.weights[key] !== undefined) return cloudData.weights[key];
+  if (cloudData.weights && cloudData.weights[key] !== undefined) return cloudData.weights[key];
   return fallback;
 }
 function setWeight(dayId, idx, ex, value) {
   const key = (ex && ex.id !== undefined) ? `${dayId}_${ex.id}` : `${dayId}_${idx}`;
-  if(!cloudData.weights) cloudData.weights = {};
+  if (!cloudData.weights) cloudData.weights = {};
   cloudData.weights[key] = value;
   requestCloudSave();
 }
 
-async function saveHistoryEntryToCloud(entry){
+async function saveHistoryEntryToCloud(entry) {
   const { error } = await supabaseClient.from("workouts").insert([{ user_id: currentUser.id, workout_data: entry }]);
   return { error: error || null };
 }
@@ -2467,12 +2270,15 @@ async function saveHistoryEntryToCloud(entry){
 function deleteHistory(id) {
   showConfirmModal("Bu antrenmanı geçmişinizden silmek istediğinize emin misiniz?", async () => {
     const { error } = await supabaseClient.from('workouts').delete().eq('id', id);
-    if(error) showAppToast("Silinirken hata oluştu: " + error.message); else renderHistory();
+    if (error) showAppToast("Silinirken hata oluştu: " + error.message);
+    else renderHistory();
   }, "Kaydı Sil");
 }
 
-async function renderHistory(){
+async function renderHistory() {
+  clearPageIntervals();
   const main = document.getElementById('main');
+  main.innerHTML = '';
   main.appendChild(createPageTopNav('<b>Antrenman Geçmişi</b>'));
 
   const loadingNote = document.createElement('div');
@@ -2483,7 +2289,7 @@ async function renderHistory(){
   const { data } = await supabaseClient.from('workouts').select('id, workout_data, created_at').eq('user_id', currentUser.id).order('created_at', { ascending: false });
   loadingNote.textContent = 'Geçmişte tamamladığınız tüm antrenmanlar.';
 
-  if(!data || data.length === 0){
+  if (!data || data.length === 0) {
     const emptyEl = document.createElement('div');
     emptyEl.className = 'hist-empty';
     emptyEl.textContent = 'Henüz tamamlanmış antrenman bulunmuyor.';
@@ -2493,37 +2299,42 @@ async function renderHistory(){
 
   data.forEach(row => {
     const entry = row.workout_data;
-    if(!entry || !entry.exercises) return;
+    if (!entry || !entry.exercises) return;
     const dt = new Date(row.created_at);
-    const dateStr = dt.toLocaleDateString('tr-TR') + " " + dt.toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'});
+    const dateStr = dt.toLocaleDateString('tr-TR') + " " + dt.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
     const durationStr = entry.duration ? `<span class="hist-duration">⏱ ${entry.duration}</span>` : '';
 
-    const card = document.createElement('div'); card.className = 'hist-card';
+    const card = document.createElement('div');
+    card.className = 'hist-card';
     card.innerHTML = `
       <div class="hist-head">
         <div><div class="hist-day">${(entry.dayLabel || 'Antrenman').split('—')[0].trim()} ${durationStr}</div><div class="hist-datetime">${dateStr}</div></div>
-        <button class="hist-del" onclick="deleteHistory('${row.id}')">Sil ✕</button>
+        <button class="hist-del">Sil ✕</button>
       </div>
       ${entry.exercises.map(ex => `<div class="hist-ex-row"><span class="hist-ex-name">${ex.name}</span><span class="hist-ex-stats">${ex.sets}/${ex.setsTotal} SET <span style="color:var(--line);">|</span> ${fmt(ex.weight)} KG</span></div>`).join('')}
     `;
+    card.querySelector('.hist-del').onclick = () => deleteHistory(row.id);
     main.appendChild(card);
   });
 }
 
-function renderProgramView(program){
+function renderProgramView(program) {
+  clearPageIntervals();
   const main = document.getElementById('main');
+  main.innerHTML = '';
 
   main.appendChild(createPageTopNav(`Program: <b>${program.name}</b>`, {
     label: 'Listelerime Dön',
     onClick: () => openWorkoutListsMenu()
   }));
 
-  const headerDiv = document.createElement('div'); headerDiv.className = 'program-header';
-
+  const headerDiv = document.createElement('div');
+  headerDiv.className = 'program-header';
   headerDiv.innerHTML = `
-    <div class="program-title">${program.name} <span class="edit-btn" title="Programı Düzenle">${PENCIL_SVG}</span></div>
+    <div class="program-title"><span class="prog-title-text"></span> <span class="edit-btn" title="Programı Düzenle">${PENCIL_SVG}</span></div>
     <div class="program-controls"><button class="btn-share" id="share-prog-btn">Topluluğa Yolla</button><button class="btn-del" id="del-prog-btn">Sil</button></div>
   `;
+  headerDiv.querySelector('.prog-title-text').textContent = program.name;
   main.appendChild(headerDiv);
 
   headerDiv.querySelector('.edit-btn').onclick = () => promptEditProgram(program);
@@ -2533,7 +2344,8 @@ function renderProgramView(program){
     const progDataToShare = JSON.parse(JSON.stringify(program));
     progDataToShare.author_username = currentUsername || currentUser.email.split('@')[0];
     await supabaseClient.from('programs').insert([{ user_id: currentUser.id, title: program.name, is_public: true, program_data: progDataToShare }]);
-    this.textContent = "Paylaşıldı ✓"; this.disabled = true;
+    this.textContent = "Paylaşıldı ✓";
+    this.disabled = true;
     showAppToast("Program topluluk ağıyla paylaşıldı!");
   };
 
@@ -2551,59 +2363,80 @@ function renderProgramView(program){
     }, "Programı Sil");
   };
 
-  const stContainer = document.createElement('div'); stContainer.className = 'sub-tabs-container';
+  if (currentSubDay >= program.days.length) currentSubDay = 0;
+  const stContainer = document.createElement('div');
+  stContainer.className = 'sub-tabs-container';
   program.days.forEach((day, i) => {
-    const st = document.createElement('div'); st.className = 'sub-tab' + (i === currentSubDay ? ' active' : '');
-    st.textContent = day.name || day.title || day.shortLabel || `Gün ${i+1}`;
-    st.onclick = () => { currentSubDay = i; renderView(); };
+    const st = document.createElement('div');
+    st.className = 'sub-tab' + (i === currentSubDay ? ' active' : '');
+    st.textContent = day.name || day.title || day.shortLabel || `Gün ${i + 1}`;
+    st.onclick = () => { currentSubDay = i; renderProgramView(program); };
     stContainer.appendChild(st);
   });
   main.appendChild(stContainer);
-  if(program.days[currentSubDay]) renderDaySection(program.days[currentSubDay], main, false);
+  if (program.days[currentSubDay]) renderDaySection(program.days[currentSubDay], main, false);
 }
 
-function renderDaySection(day, main, isReadOnly){
-  if(!isReadOnly && day.exercises && day.exercises.length > 0) {
-    const startBtn = document.createElement('button'); startBtn.className = 'start-workout-btn';
-    startBtn.innerHTML = '▶ Antrenmanı Başlat'; startBtn.onclick = () => openWorkoutMode(day); main.appendChild(startBtn);
+function renderDaySection(day, main, isReadOnly) {
+  if (!isReadOnly && day.exercises && day.exercises.length > 0) {
+    const startBtn = document.createElement('button');
+    startBtn.className = 'start-workout-btn';
+    startBtn.innerHTML = '▶ Antrenmanı Başlat';
+    startBtn.onclick = () => openWorkoutMode(day);
+    main.appendChild(startBtn);
   }
 
-  const dayTitleDiv = document.createElement('div'); dayTitleDiv.className = 'day-section-title';
-  dayTitleDiv.innerHTML = `<span>${day.title || day.shortLabel || day.name || 'Antrenman'}</span> <span style="font-size:14px; color:var(--accent); font-family:'IBM Plex Mono'; font-weight:600;">⏱ ~${calcDayTime(day)} dk</span>`;
+  const dayLabelStr = day.name || day.title || day.shortLabel || 'Antrenman';
+  const dayTitleDiv = document.createElement('div');
+  dayTitleDiv.className = 'day-section-title';
+  dayTitleDiv.innerHTML = `<span>${dayLabelStr}</span> <span style="font-size:14px; color:var(--accent); font-family:'IBM Plex Mono'; font-weight:600;">⏱ ~${calcDayTime(day)} dk</span>`;
   main.appendChild(dayTitleDiv);
 
-  if(day.note){ const noteEl = document.createElement('div'); noteEl.className = 'day-note'; noteEl.textContent = day.note; main.appendChild(noteEl); }
-  const dayState = []; let lastBlok = null;
+  if (day.note) {
+    const noteEl = document.createElement('div');
+    noteEl.className = 'day-note';
+    noteEl.textContent = day.note;
+    main.appendChild(noteEl);
+  }
+  const dayState = [];
+  let lastBlok = null;
 
-  for(let idx=0; idx<day.exercises.length; idx++){
+  for (let idx = 0; idx < day.exercises.length; idx++) {
     const ex = day.exercises[idx];
-    if(ex.blok && ex.blok !== lastBlok){
-      const label = document.createElement('div'); label.className = 'block-label'; label.textContent = ex.blok; main.appendChild(label); lastBlok = ex.blok;
+    if (ex.blok && ex.blok !== lastBlok) {
+      const label = document.createElement('div');
+      label.className = 'block-label';
+      label.textContent = ex.blok;
+      main.appendChild(label);
+      lastBlok = ex.blok;
     }
 
-    const card = document.createElement('div'); card.className = 'card' + (ex.superset ? ' superset' : '');
+    const card = document.createElement('div');
+    card.className = 'card' + (ex.superset ? ' superset' : '');
     const weight = getWeight(day.id, idx, ex, ex.start || 0);
     const exMin = calcExTime(ex.sets || ex.sr, ex.rest);
+    const restValueForDisplay = String(ex.rest).toLowerCase().includes('sn') ? ex.rest : ex.rest + ' sn';
 
-    let restValueForDisplay = String(ex.rest).toLowerCase().includes('sn') ? ex.rest : ex.rest + ' sn';
-
-    if(isReadOnly) {
+    if (isReadOnly) {
       card.innerHTML = `
-        <div class="row-top"><div class="ex-name">${ex.name}</div><button class="link-btn" onclick="openImg('${ex.name}')">Görsel</button></div>
+        <div class="row-top"><div class="ex-name"></div><button class="link-btn">Görsel</button></div>
         <div class="meta">
-          <div class="meta-item">Hedef Set: <b>${ex.sr || (ex.sets+'x'+ex.reps)}</b></div>
+          <div class="meta-item">Hedef Set: <b>${ex.sr || (ex.sets + 'x' + ex.reps)}</b></div>
           <div class="meta-item">Dinlenme: <b>${restValueForDisplay}</b></div>
           <div class="meta-item" style="color:var(--accent);">Süre: <b>~${exMin} dk</b></div>
         </div>
       `;
-      main.appendChild(card); continue;
+      card.querySelector('.ex-name').textContent = ex.name;
+      card.querySelector('.link-btn').onclick = () => openImg(ex.name);
+      main.appendChild(card);
+      continue;
     }
 
-    let displaySr = ex.sr || (ex.sets+'x'+ex.reps);
-    if(displaySr && displaySr.includes('undefined')) displaySr = displaySr.replace('undefined', '');
+    let displaySr = ex.sr || (ex.sets + 'x' + ex.reps);
+    if (displaySr && displaySr.includes('undefined')) displaySr = displaySr.replace('undefined', '');
 
     card.innerHTML = `
-      <div class="row-top"><div class="ex-name">${ex.name}</div><button class="link-btn" onclick="openImg('${ex.name}')">Görsel</button></div>
+      <div class="row-top"><div class="ex-name"></div><button class="link-btn">Görsel</button></div>
       <div class="meta">
         <div class="meta-item">Set: <b>${displaySr}</b></div>
         <div class="meta-item">Dinlenme: <b>${restValueForDisplay}</b></div>
@@ -2618,78 +2451,148 @@ function renderDaySection(day, main, isReadOnly){
       <div style="font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; margin-top:16px; margin-bottom:0px; font-weight:700; text-align:center;">Dinlenme Sayacı</div>
       <div class="timer-row"><div class="timer-display">00:00</div><button class="timer-btn start">Başlat</button><button class="timer-btn reset">↺</button></div>
     `;
+    card.querySelector('.ex-name').textContent = ex.name;
+    card.querySelector('.link-btn').onclick = () => openImg(ex.name);
 
-    const wInput = card.querySelector('.wnum-input'); let current = weight;
-    const updateWeightUI = (newVal) => { current = Math.max(0, parseFloat(newVal) || 0); wInput.value = fmt(current); setWeight(day.id, idx, ex, current); };
+    const wInput = card.querySelector('.wnum-input');
+    let current = weight;
+    const updateWeightUI = (newVal) => {
+      current = Math.max(0, parseFloat(newVal) || 0);
+      wInput.value = fmt(current);
+      setWeight(day.id, idx, ex, current);
+    };
 
-    card.querySelector('.minus').onclick = () => updateWeightUI(current - STEP); card.querySelector('.plus').onclick = () => updateWeightUI(current + STEP);
-    wInput.addEventListener('change', (e) => updateWeightUI(e.target.value)); wInput.addEventListener('focus', (e) => e.target.select());
+    card.querySelector('.minus').onclick = () => updateWeightUI(current - STEP);
+    card.querySelector('.plus').onclick = () => updateWeightUI(current + STEP);
+    wInput.addEventListener('change', (e) => updateWeightUI(e.target.value));
+    wInput.addEventListener('focus', (e) => e.target.select());
 
-    const setsTotal = parseSetsTotal(ex.sr || ex.sets); let setsDone = getSetsDone(day.id, idx, ex);
-    const setBtn = card.querySelector('.set-btn'); const dotsEl = card.querySelector('.dots'); const setLabelEl = card.querySelector('.set-label');
+    const setsTotal = parseSetsTotal(ex.sr || ex.sets);
+    let setsDone = getSetsDone(day.id, idx, ex);
+    const setBtn = card.querySelector('.set-btn');
+    const dotsEl = card.querySelector('.dots');
+    const setLabelEl = card.querySelector('.set-label');
 
-    function renderSets(){
-      dotsEl.innerHTML = ''; for(let i=0;i<setsTotal;i++){ const d = document.createElement('span'); d.className = 'set-dot' + (i < setsDone ? ' filled' : ''); dotsEl.appendChild(d); }
-      const complete = setsDone >= setsTotal; setLabelEl.textContent = complete ? 'Tamam ✓' : `Set ${setsDone}/${setsTotal}`; setBtn.classList.toggle('complete', complete);
+    function renderSets() {
+      dotsEl.innerHTML = '';
+      for (let i = 0; i < setsTotal; i++) {
+        const d = document.createElement('span');
+        d.className = 'set-dot' + (i < setsDone ? ' filled' : '');
+        dotsEl.appendChild(d);
+      }
+      const complete = setsDone >= setsTotal;
+      setLabelEl.textContent = complete ? 'Tamam ✓' : `Set ${setsDone}/${setsTotal}`;
+      setBtn.classList.toggle('complete', complete);
     }
     renderSets();
 
-    setBtn.onclick = () => { setsDone = setsDone >= setsTotal ? 0 : setsDone + 1; setSetsDone(day.id, idx, ex, setsDone); renderSets(); };
-    card.querySelector('.set-reset').onclick = () => { setsDone = 0; setSetsDone(day.id, idx, ex, setsDone); renderSets(); };
+    setBtn.onclick = () => {
+      setsDone = setsDone >= setsTotal ? 0 : setsDone + 1;
+      setSetsDone(day.id, idx, ex, setsDone);
+      renderSets();
+    };
+    card.querySelector('.set-reset').onclick = () => {
+      setsDone = 0;
+      setSetsDone(day.id, idx, ex, setsDone);
+      renderSets();
+    };
 
     dayState.push({ name: ex.name, setsTotal, getSetsDone: () => setsDone, getWeight: () => current });
 
-    const restSeconds = parseRestSeconds(ex.rest); let timeLeft = restSeconds; let timerInterval = null; let running = false;
-    const timerDisplay = card.querySelector('.timer-display'); const timerStartBtn = card.querySelector('.timer-btn.start');
+    const restSeconds = parseRestSeconds(ex.rest);
+    let timeLeft = restSeconds;
+    let timerInterval = null;
+    let running = false;
+    const timerDisplay = card.querySelector('.timer-display');
+    const timerStartBtn = card.querySelector('.timer-btn.start');
 
-    function renderTimer(){ timerDisplay.textContent = fmtTime(timeLeft); timerDisplay.classList.toggle('running', running); timerDisplay.classList.toggle('done', timeLeft <= 0); }
+    function renderTimer() {
+      timerDisplay.textContent = fmtTime(timeLeft);
+      timerDisplay.classList.toggle('running', running);
+      timerDisplay.classList.toggle('done', timeLeft <= 0);
+    }
     renderTimer();
 
     timerStartBtn.onclick = () => {
-      if(!running){
-        if(timeLeft <= 0) timeLeft = restSeconds;
-        running = true; timerStartBtn.textContent = 'Durdur'; timerStartBtn.className = 'timer-btn pause';
-        let targetEndTime = Date.now() + (timeLeft * 1000);
+      if (!running) {
+        if (timeLeft <= 0) timeLeft = restSeconds;
+        running = true;
+        timerStartBtn.textContent = 'Durdur';
+        timerStartBtn.className = 'timer-btn pause';
+        const targetEndTime = Date.now() + (timeLeft * 1000);
         timerInterval = setInterval(() => {
           timeLeft = Math.max(0, Math.ceil((targetEndTime - Date.now()) / 1000));
-          if(timeLeft <= 0){ clearInterval(timerInterval); running = false; timerStartBtn.textContent = 'Başlat'; timerStartBtn.className = 'timer-btn start'; }
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            running = false;
+            timerStartBtn.textContent = 'Başlat';
+            timerStartBtn.className = 'timer-btn start';
+          }
           renderTimer();
         }, 1000);
+        pageIntervals.push(timerInterval);
       } else {
-        running = false; clearInterval(timerInterval);
-        timerStartBtn.textContent = 'Devam'; timerStartBtn.className = 'timer-btn start';
+        running = false;
+        clearInterval(timerInterval);
+        timerStartBtn.textContent = 'Devam';
+        timerStartBtn.className = 'timer-btn start';
       }
       renderTimer();
     };
-    card.querySelector('.timer-btn.reset').onclick = () => { running = false; clearInterval(timerInterval); timeLeft = restSeconds; timerStartBtn.textContent = 'Sıfırla'; timerStartBtn.className = 'timer-btn start'; renderTimer(); };
+    card.querySelector('.timer-btn.reset').onclick = () => {
+      running = false;
+      clearInterval(timerInterval);
+      timeLeft = restSeconds;
+      timerStartBtn.textContent = 'Başlat';
+      timerStartBtn.className = 'timer-btn start';
+      renderTimer();
+    };
 
     main.appendChild(card);
   }
 
-  if(isReadOnly) return;
+  if (isReadOnly) return;
 
-  const saveBtn = document.createElement('button'); saveBtn.className = 'save-btn'; saveBtn.textContent = `Aşağıdan Elle Bitir & Kaydet`;
-  const toast = document.createElement('div'); saveBtn.style.marginBottom = '4px'; toast.className = 'save-toast';
+  const saveBtn = document.createElement('button');
+  saveBtn.className = 'save-btn';
+  saveBtn.textContent = `Aşağıdan Elle Bitir & Kaydet`;
+  saveBtn.style.marginBottom = '4px';
+  const toast = document.createElement('div');
+  toast.className = 'save-toast';
 
   saveBtn.onclick = async () => {
-    if(saveBtn.disabled) return; saveBtn.disabled = true;
+    if (saveBtn.disabled) return;
+    saveBtn.disabled = true;
     const doneExercises = dayState.map(s => ({ name: s.name, sets: s.getSetsDone(), setsTotal: s.setsTotal, weight: s.getWeight() })).filter(s => s.sets > 0);
-    if(doneExercises.length === 0){ toast.textContent = 'Yapılmamış antrenman kaydedilmedi.'; setTimeout(()=>{ toast.textContent=''; }, 2500); saveBtn.disabled = false; return; }
+    if (doneExercises.length === 0) {
+      toast.textContent = 'Yapılmamış antrenman kaydedilmedi.';
+      setTimeout(() => { toast.textContent = ''; }, 2500);
+      saveBtn.disabled = false;
+      return;
+    }
 
     const now = new Date();
-    const entry = { dayLabel: day.title || day.shortLabel || day.name, dateStr: now.toLocaleDateString('tr-TR'), exercises: doneExercises };
+    const entry = { dayLabel: day.name || day.title || day.shortLabel, dateStr: now.toLocaleDateString('tr-TR'), exercises: doneExercises };
 
     saveBtn.textContent = "Kaydediliyor...";
     const result = await saveHistoryEntryToCloud(entry);
 
-    if (result.error) { toast.textContent = 'Kayıt başarısız!'; saveBtn.textContent = 'Aşağıdan Elle Bitir & Kaydet'; saveBtn.disabled = false; setTimeout(()=>{ toast.textContent=''; }, 3000); return; }
+    if (result.error) {
+      toast.textContent = 'Kayıt başarısız!';
+      saveBtn.textContent = 'Aşağıdan Elle Bitir & Kaydet';
+      saveBtn.disabled = false;
+      setTimeout(() => { toast.textContent = ''; }, 3000);
+      return;
+    }
 
-    for(let idx=0; idx<day.exercises.length; idx++){ setSetsDone(day.id, idx, day.exercises[idx], 0); }
+    for (let idx = 0; idx < day.exercises.length; idx++) setSetsDone(day.id, idx, day.exercises[idx], 0);
     toast.textContent = 'Buluta başarıyla kaydedildi ✓';
-    saveBtn.textContent = 'Aşağıdan Elle Bitir & Kaydet'; saveBtn.disabled = false;
-    setTimeout(()=>{ toast.textContent=''; renderTabs(); renderView(); }, 1200);
+    saveBtn.textContent = 'Aşağıdan Elle Bitir & Kaydet';
+    saveBtn.disabled = false;
+    setTimeout(() => { toast.textContent = ''; renderTabs(); renderView(); }, 1200);
   };
-  main.appendChild(saveBtn); main.appendChild(toast);
+  main.appendChild(saveBtn);
+  main.appendChild(toast);
 }
 
 // ==========================================
@@ -2697,23 +2600,31 @@ function renderDaySection(day, main, isReadOnly){
 // ==========================================
 
 function openWorkoutMode(dayObj) {
-  wmCurrentDayObj = dayObj; wmActiveIndex = 0;
+  clearPageIntervals();
+  wmCurrentDayObj = dayObj;
+  wmActiveIndex = 0;
 
-  wmState = dayObj.exercises.map((ex, idx) => {
-    return {
-      id: ex.id,
-      originalIdx: idx, name: ex.name, sr: ex.sr || (ex.sets+'x'+ex.reps), rest: ex.rest,
-      setsTotal: parseSetsTotal(ex.sr || ex.sets), setsDone: getSetsDone(dayObj.id, idx, ex),
-      weight: getWeight(dayObj.id, idx, ex, ex.start || 0), restSeconds: parseRestSeconds(ex.rest),
-      timeLeft: parseRestSeconds(ex.rest), timerRunning: false, timerInterval: null, targetEndTime: 0
-    };
-  });
+  wmState = dayObj.exercises.map((ex, idx) => ({
+    id: ex.id,
+    originalIdx: idx,
+    name: ex.name,
+    sr: ex.sr || (ex.sets + 'x' + ex.reps),
+    rest: ex.rest,
+    setsTotal: parseSetsTotal(ex.sr || ex.sets),
+    setsDone: getSetsDone(dayObj.id, idx, ex),
+    weight: getWeight(dayObj.id, idx, ex, ex.start || 0),
+    restSeconds: parseRestSeconds(ex.rest),
+    timeLeft: parseRestSeconds(ex.rest),
+    timerRunning: false,
+    timerInterval: null,
+    targetEndTime: 0
+  }));
 
   document.getElementById('app-screen').style.display = 'none';
   document.getElementById('workout-mode-screen').style.display = 'flex';
 
   wmGlobalStartTime = Date.now();
-  if(wmGlobalTimerInterval) clearInterval(wmGlobalTimerInterval);
+  if (wmGlobalTimerInterval) clearInterval(wmGlobalTimerInterval);
   wmGlobalTimerInterval = setInterval(() => {
     const s = Math.floor((Date.now() - wmGlobalStartTime) / 1000);
     document.getElementById('wm-global-timer').textContent = fmtTime(s);
@@ -2729,14 +2640,16 @@ function buildWMCarousel() {
   container.innerHTML = '';
 
   wmState.forEach((ex, i) => {
-    const card = document.createElement('div'); card.className = 'wm-card'; card.id = 'wm-card-' + i;
-    let restValueForDisplay = String(ex.rest).toLowerCase().includes('sn') ? ex.rest : ex.rest + ' sn';
-    let displaySr = ex.sr; if(displaySr && displaySr.includes('undefined')) displaySr = displaySr.replace('undefined', '');
+    const card = document.createElement('div');
+    card.className = 'wm-card';
+    card.id = 'wm-card-' + i;
+    const restValueForDisplay = String(ex.rest).toLowerCase().includes('sn') ? ex.rest : ex.rest + ' sn';
+    let displaySr = ex.sr;
+    if (displaySr && displaySr.includes('undefined')) displaySr = displaySr.replace('undefined', '');
 
     card.innerHTML = `
       <button class="wm-prev-btn">↑ Eksik Kalan Önceki Harekete Dön</button>
-
-      <div class="row-top"><div class="ex-name" style="font-size:20px;">${ex.name}</div><button class="link-btn" onclick="openImg('${ex.name}')">Görsel</button></div>
+      <div class="row-top"><div class="ex-name" style="font-size:20px;"></div><button class="link-btn">Görsel</button></div>
       <div class="meta" style="margin-top:12px; margin-bottom:20px;">
         <div class="meta-item" style="font-size:14px;">Set: <b style="font-size:16px;">${displaySr}</b></div>
         <div class="meta-item" style="font-size:14px;">Dinlenme: <b>${restValueForDisplay}</b></div>
@@ -2757,10 +2670,13 @@ function buildWMCarousel() {
       </div>
       <button class="wm-skip-btn">↓ Mevcut Hareketi Atla</button>
     `;
+    card.querySelector('.ex-name').textContent = ex.name;
+    card.querySelector('.link-btn').onclick = () => openImg(ex.name);
 
     const wInput = card.querySelector('.wnum-input');
     const updateWeight = (newVal) => {
-      ex.weight = Math.max(0, parseFloat(newVal) || 0); wInput.value = fmt(ex.weight);
+      ex.weight = Math.max(0, parseFloat(newVal) || 0);
+      wInput.value = fmt(ex.weight);
       setWeight(wmCurrentDayObj.id, ex.originalIdx, ex, ex.weight);
       saveActiveWorkoutState();
     };
@@ -2768,64 +2684,113 @@ function buildWMCarousel() {
     card.querySelector('.plus').onclick = () => updateWeight(ex.weight + STEP);
     wInput.addEventListener('change', (e) => updateWeight(e.target.value));
 
-    const setBtn = card.querySelector('.set-btn'); const dotsEl = card.querySelector('.dots'); const setLabelEl = card.querySelector('.set-label');
+    const setBtn = card.querySelector('.set-btn');
+    const dotsEl = card.querySelector('.dots');
+    const setLabelEl = card.querySelector('.set-label');
 
     const renderWMSetUI = () => {
       dotsEl.innerHTML = '';
-      for(let j=0; j<ex.setsTotal; j++){
-        const d = document.createElement('span'); d.className = 'set-dot' + (j < ex.setsDone ? ' filled' : '');
-        d.style.width = '14px'; d.style.height = '14px'; dotsEl.appendChild(d);
+      for (let j = 0; j < ex.setsTotal; j++) {
+        const d = document.createElement('span');
+        d.className = 'set-dot' + (j < ex.setsDone ? ' filled' : '');
+        d.style.width = '14px';
+        d.style.height = '14px';
+        dotsEl.appendChild(d);
       }
       const complete = ex.setsDone >= ex.setsTotal;
-      setLabelEl.textContent = complete ? 'Tamamlandı ✓' : `Set ${ex.setsDone}/${ex.setsTotal}`; setBtn.classList.toggle('complete', complete);
+      setLabelEl.textContent = complete ? 'Tamamlandı ✓' : `Set ${ex.setsDone}/${ex.setsTotal}`;
+      setBtn.classList.toggle('complete', complete);
     };
     renderWMSetUI();
 
     setBtn.onclick = () => {
-      if(ex.setsDone >= ex.setsTotal) return;
-      ex.setsDone++; renderWMSetUI(); updateWMProgress();
+      if (ex.setsDone >= ex.setsTotal) return;
+      ex.setsDone++;
+      renderWMSetUI();
+      updateWMProgress();
       setSetsDone(wmCurrentDayObj.id, ex.originalIdx, ex, ex.setsDone);
       saveActiveWorkoutState();
 
-      if(ex.setsDone >= ex.setsTotal) {
+      if (ex.setsDone >= ex.setsTotal) {
         setTimeout(() => {
-          if(wmActiveIndex < wmState.length - 1) { wmActiveIndex++; updateWMCarouselClasses(); saveActiveWorkoutState(); }
-          else { finishWorkoutMode(); }
+          if (wmActiveIndex < wmState.length - 1) {
+            wmActiveIndex++;
+            updateWMCarouselClasses();
+            saveActiveWorkoutState();
+          } else {
+            finishWorkoutMode();
+          }
         }, 800);
       }
     };
 
-    card.querySelector('.set-reset').onclick = () => { ex.setsDone = 0; renderWMSetUI(); updateWMProgress(); setSetsDone(wmCurrentDayObj.id, ex.originalIdx, ex, 0); saveActiveWorkoutState(); };
-    card.querySelector('.wm-prev-btn').onclick = () => { if(wmActiveIndex > 0) { wmActiveIndex--; updateWMCarouselClasses(); saveActiveWorkoutState(); } };
-    card.querySelector('.wm-skip-btn').onclick = () => { if(wmActiveIndex < wmState.length - 1) { wmActiveIndex++; updateWMCarouselClasses(); saveActiveWorkoutState(); } else { finishWorkoutMode(); } };
+    card.querySelector('.set-reset').onclick = () => {
+      ex.setsDone = 0;
+      renderWMSetUI();
+      updateWMProgress();
+      setSetsDone(wmCurrentDayObj.id, ex.originalIdx, ex, 0);
+      saveActiveWorkoutState();
+    };
+    card.querySelector('.wm-prev-btn').onclick = () => {
+      if (wmActiveIndex > 0) {
+        wmActiveIndex--;
+        updateWMCarouselClasses();
+        saveActiveWorkoutState();
+      }
+    };
+    card.querySelector('.wm-skip-btn').onclick = () => {
+      if (wmActiveIndex < wmState.length - 1) {
+        wmActiveIndex++;
+        updateWMCarouselClasses();
+        saveActiveWorkoutState();
+      } else {
+        finishWorkoutMode();
+      }
+    };
 
-    const timerDisplay = card.querySelector('.timer-display'); const timerStartBtn = card.querySelector('.timer-btn.start');
+    const timerDisplay = card.querySelector('.timer-display');
+    const timerStartBtn = card.querySelector('.timer-btn.start');
 
     const renderWMTimer = () => {
-      timerDisplay.textContent = fmtTime(ex.timeLeft); timerDisplay.classList.toggle('running', ex.timerRunning); timerDisplay.classList.toggle('done', ex.timeLeft <= 0);
+      timerDisplay.textContent = fmtTime(ex.timeLeft);
+      timerDisplay.classList.toggle('running', ex.timerRunning);
+      timerDisplay.classList.toggle('done', ex.timeLeft <= 0);
     };
     renderWMTimer();
 
     timerStartBtn.onclick = () => {
-      if(!ex.timerRunning){
-        if(ex.timeLeft <= 0) ex.timeLeft = ex.restSeconds;
-        ex.timerRunning = true; timerStartBtn.textContent = 'Durdur'; timerStartBtn.className = 'timer-btn pause';
+      if (!ex.timerRunning) {
+        if (ex.timeLeft <= 0) ex.timeLeft = ex.restSeconds;
+        ex.timerRunning = true;
+        timerStartBtn.textContent = 'Durdur';
+        timerStartBtn.className = 'timer-btn pause';
         ex.targetEndTime = Date.now() + (ex.timeLeft * 1000);
         ex.timerInterval = setInterval(() => {
           ex.timeLeft = Math.max(0, Math.ceil((ex.targetEndTime - Date.now()) / 1000));
-          if(ex.timeLeft <= 0){ clearInterval(ex.timerInterval); ex.timerRunning = false; timerStartBtn.textContent = 'Başlat'; timerStartBtn.className = 'timer-btn start'; }
+          if (ex.timeLeft <= 0) {
+            clearInterval(ex.timerInterval);
+            ex.timerRunning = false;
+            timerStartBtn.textContent = 'Başlat';
+            timerStartBtn.className = 'timer-btn start';
+          }
           renderWMTimer();
         }, 1000);
       } else {
-        ex.timerRunning = false; clearInterval(ex.timerInterval);
-        timerStartBtn.textContent = 'Devam'; timerStartBtn.className = 'timer-btn start';
+        ex.timerRunning = false;
+        clearInterval(ex.timerInterval);
+        timerStartBtn.textContent = 'Devam';
+        timerStartBtn.className = 'timer-btn start';
       }
       renderWMTimer();
     };
 
     card.querySelector('.timer-btn.reset').onclick = () => {
-      ex.timerRunning = false; clearInterval(ex.timerInterval); ex.timeLeft = ex.restSeconds;
-      timerStartBtn.textContent = 'Sıfırla'; timerStartBtn.className = 'timer-btn start'; renderWMTimer();
+      ex.timerRunning = false;
+      clearInterval(ex.timerInterval);
+      ex.timeLeft = ex.restSeconds;
+      timerStartBtn.textContent = 'Başlat';
+      timerStartBtn.className = 'timer-btn start';
+      renderWMTimer();
     };
     container.appendChild(card);
   });
@@ -2838,7 +2803,7 @@ function alignWMTrack() {
   const container = document.getElementById('wm-carousel-container');
   const activeCard = document.getElementById('wm-card-' + wmActiveIndex);
 
-  if(activeCard && track && container) {
+  if (activeCard && track && container) {
     const containerCenter = container.offsetHeight / 2;
     const cardCenter = activeCard.offsetTop + (activeCard.offsetHeight / 2);
     const shift = containerCenter - cardCenter;
@@ -2849,95 +2814,127 @@ function alignWMTrack() {
 function updateWMCarouselClasses() {
   wmState.forEach((ex, i) => {
     const card = document.getElementById('wm-card-' + i);
-    if(!card) return;
+    if (!card) return;
 
     card.className = 'wm-card';
     const prevBtn = card.querySelector('.wm-prev-btn');
 
-    if(i === wmActiveIndex) {
+    if (i === wmActiveIndex) {
       card.classList.add('active');
-      if (i > 0 && wmState[i - 1].setsDone < wmState[i - 1].setsTotal) { if(prevBtn) prevBtn.classList.add('show'); }
-      else { if(prevBtn) prevBtn.classList.remove('show'); }
+      if (i > 0 && wmState[i - 1].setsDone < wmState[i - 1].setsTotal) {
+        if (prevBtn) prevBtn.classList.add('show');
+      } else {
+        if (prevBtn) prevBtn.classList.remove('show');
+      }
+    } else if (i < wmActiveIndex) {
+      card.classList.add('prev');
+      if (prevBtn) prevBtn.classList.remove('show');
+    } else {
+      card.classList.add('next');
+      if (prevBtn) prevBtn.classList.remove('show');
     }
-    else if(i < wmActiveIndex) { card.classList.add('prev'); if(prevBtn) prevBtn.classList.remove('show'); }
-    else if(i > wmActiveIndex) { card.classList.add('next'); if(prevBtn) prevBtn.classList.remove('show'); }
   });
   requestAnimationFrame(alignWMTrack);
 }
 
 function updateWMProgress() {
-  let totalSec = 0; let doneSec = 0;
+  let totalSec = 0;
+  let doneSec = 0;
   wmState.forEach(ex => {
-    let exTotal = (ex.setsTotal * 40) + (Math.max(0, ex.setsTotal - 1) * ex.restSeconds);
-    let exDone = (ex.setsDone / ex.setsTotal) * exTotal;
-    totalSec += exTotal; doneSec += exDone;
+    const exTotal = (ex.setsTotal * 40) + (Math.max(0, ex.setsTotal - 1) * ex.restSeconds);
+    const exDone = (ex.setsDone / ex.setsTotal) * exTotal;
+    totalSec += exTotal;
+    doneSec += exDone;
   });
-  let perc = totalSec > 0 ? Math.round((doneSec / totalSec) * 100) : 0; if(perc > 100) perc = 100;
+  const perc = totalSec > 0 ? Math.min(100, Math.round((doneSec / totalSec) * 100)) : 0;
   document.getElementById('wm-progress-fill').style.width = perc + '%';
   document.getElementById('wm-progress-text').textContent = `Antrenman İlerlemesi: %${perc}`;
 }
 
 async function finishWorkoutMode() {
   const btn = document.getElementById('wm-end-btn');
-  if(btn.disabled) return; btn.disabled = true;
-  let origText = btn.textContent; btn.textContent = "Kaydediliyor...";
+  if (btn.disabled) return;
+  btn.disabled = true;
+  const origText = btn.textContent;
+  btn.textContent = "Kaydediliyor...";
 
   let finalDuration = "00:00";
-  if(wmGlobalTimerInterval) { clearInterval(wmGlobalTimerInterval); finalDuration = fmtTime(Math.floor((Date.now() - wmGlobalStartTime) / 1000)); }
-  wmState.forEach(ex => { if(ex.timerInterval) clearInterval(ex.timerInterval); });
+  if (wmGlobalTimerInterval) {
+    clearInterval(wmGlobalTimerInterval);
+    finalDuration = fmtTime(Math.floor((Date.now() - wmGlobalStartTime) / 1000));
+  }
+  wmState.forEach(ex => { if (ex.timerInterval) clearInterval(ex.timerInterval); });
 
   const doneExercises = wmState.map(s => ({ name: s.name, sets: s.setsDone, setsTotal: s.setsTotal, weight: s.weight })).filter(s => s.sets > 0);
 
-  if(doneExercises.length > 0){
+  if (doneExercises.length > 0) {
     const now = new Date();
     const entry = {
-      dayLabel: wmCurrentDayObj.title || wmCurrentDayObj.name, dateStr: now.toLocaleDateString('tr-TR'), exercises: doneExercises, duration: finalDuration
+      dayLabel: wmCurrentDayObj.name || wmCurrentDayObj.title || wmCurrentDayObj.shortLabel,
+      dateStr: now.toLocaleDateString('tr-TR'),
+      exercises: doneExercises,
+      duration: finalDuration
     };
     await saveHistoryEntryToCloud(entry);
-    for(let ex of wmState){ setSetsDone(wmCurrentDayObj.id, ex.originalIdx, ex, 0); }
+    for (let ex of wmState) setSetsDone(wmCurrentDayObj.id, ex.originalIdx, ex, 0);
     showAppToast("Antrenman tamamlandı ve buluta kaydedildi! Tebrikler 💪");
   } else {
     showAppToast("Yapılmamış antrenman kaydedilmedi.");
-    for(let ex of wmState){ setSetsDone(wmCurrentDayObj.id, ex.originalIdx, ex, 0); }
+    for (let ex of wmState) setSetsDone(wmCurrentDayObj.id, ex.originalIdx, ex, 0);
   }
 
   safeRemoveStorage('local', 'activeWorkout_' + currentUser.id);
-
-  if(cloudSaveTimeout) clearTimeout(cloudSaveTimeout);
+  if (cloudSaveTimeout) clearTimeout(cloudSaveTimeout);
   await saveCloudData();
 
-  document.getElementById('workout-mode-screen').style.display = 'none'; document.getElementById('app-screen').style.display = 'block';
-  btn.disabled = false; btn.textContent = origText;
-  renderTabs(); renderView();
+  document.getElementById('workout-mode-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  btn.disabled = false;
+  btn.textContent = origText;
+  renderTabs();
+  renderView();
 }
 
 // --- TOPLULUK BÖLÜMÜ ---
-async function renderCommunity(){
+async function renderCommunity() {
+  clearPageIntervals();
   const main = document.getElementById('main');
+  main.innerHTML = '';
 
-  if(viewingCommunityProgram) {
-    const row = viewingCommunityProgram; const prog = row.program_data; const authorName = prog.author_username || row.profiles?.username || 'anonim';
+  if (viewingCommunityProgram) {
+    const row = viewingCommunityProgram;
+    const prog = row.program_data;
+    const authorName = prog.author_username || row.profiles?.username || 'anonim';
     main.appendChild(createPageTopNav(`Topluluk: <b>${row.title}</b>`, {
       label: 'Topluluğa Dön',
-      onClick: () => { viewingCommunityProgram = null; currentSubDay = 0; renderView(); }
+      onClick: () => { viewingCommunityProgram = null; currentSubDay = 0; renderCommunity(); }
     }));
 
     const infoWrapper = document.createElement('div');
     infoWrapper.innerHTML = `
-      <div class="program-title" style="margin-bottom:4px;">${row.title}</div>
+      <div class="program-title" style="margin-bottom:4px;"></div>
       <div class="comm-author" style="margin-bottom:14px; font-size:14px;">Paylaşan: <b>@${authorName}</b></div>
-      <button class="save-btn" style="margin-top:0; margin-bottom:16px;" onclick="cloneCommunityProgram('${row.id}')">Kendi Listeme Kopyala</button>
+      <button class="save-btn" style="margin-top:0; margin-bottom:16px;">Kendi Listeme Kopyala</button>
     `;
+    infoWrapper.querySelector('.program-title').textContent = row.title;
+    infoWrapper.querySelector('.save-btn').onclick = () => cloneCommunityProgram(row.id);
     main.appendChild(infoWrapper);
 
-    const stContainer = document.createElement('div'); stContainer.className = 'sub-tabs-container';
+    if (currentSubDay >= prog.days.length) currentSubDay = 0;
+    const stContainer = document.createElement('div');
+    stContainer.className = 'sub-tabs-container';
     prog.days.forEach((day, i) => {
-      const st = document.createElement('div'); st.className = 'sub-tab' + (i === currentSubDay ? ' active' : '');
-      st.textContent = day.name || `Gün ${i+1}`; st.onclick = () => { currentSubDay = i; renderView(); }; stContainer.appendChild(st);
+      const st = document.createElement('div');
+      st.className = 'sub-tab' + (i === currentSubDay ? ' active' : '');
+      st.textContent = day.name || day.title || day.shortLabel || `Gün ${i + 1}`;
+      st.onclick = () => { currentSubDay = i; renderCommunity(); };
+      stContainer.appendChild(st);
     });
     main.appendChild(stContainer);
-    if(prog.days[currentSubDay]) renderDaySection(prog.days[currentSubDay], main, true);
-    const analysisContainer = document.createElement('div'); main.appendChild(analysisContainer); renderAnalysis(prog, analysisContainer);
+    if (prog.days[currentSubDay]) renderDaySection(prog.days[currentSubDay], main, true);
+    const analysisContainer = document.createElement('div');
+    main.appendChild(analysisContainer);
+    renderAnalysis(prog, analysisContainer);
     return;
   }
 
@@ -2948,12 +2945,15 @@ async function renderCommunity(){
   loadingNote.textContent = 'Topluluk ağından programlar çekiliyor...';
   main.appendChild(loadingNote);
 
-  let { data, error } = await supabaseClient.from('programs').select('*, profiles(username)').eq('is_public', true).order('created_at', {ascending: false}).limit(30);
-  if (error) { const fallback = await supabaseClient.from('programs').select('*').eq('is_public', true).order('created_at', {ascending: false}).limit(30); data = fallback.data; }
+  let { data, error } = await supabaseClient.from('programs').select('*, profiles(username)').eq('is_public', true).order('created_at', { ascending: false }).limit(30);
+  if (error) {
+    const fallback = await supabaseClient.from('programs').select('*').eq('is_public', true).order('created_at', { ascending: false }).limit(30);
+    data = fallback.data;
+  }
   communityListCache = data || [];
 
   loadingNote.textContent = 'Diğer sporcuların paylaştığı herkese açık programlar.';
-  if(!data || data.length === 0){
+  if (!data || data.length === 0) {
     const emptyEl = document.createElement('div');
     emptyEl.className = 'hist-empty';
     emptyEl.textContent = 'Ağda henüz paylaşılan bir program yok.';
@@ -2962,17 +2962,25 @@ async function renderCommunity(){
   }
 
   data.forEach(row => {
-    const card = document.createElement('div'); card.className = 'comm-card';
-    const dt = new Date(row.created_at); const dateStr = dt.toLocaleDateString('tr-TR'); const authorName = row.program_data.author_username || row.profiles?.username || 'anonim';
-    let deleteBtnHtml = ''; if (row.user_id === currentUser.id) deleteBtnHtml = `<button class="comm-btn delete" onclick="deleteCommunityProgram('${row.id}')">Ağdan Sil</button>`;
+    const card = document.createElement('div');
+    card.className = 'comm-card';
+    const dt = new Date(row.created_at);
+    const dateStr = dt.toLocaleDateString('tr-TR');
+    const authorName = row.program_data.author_username || row.profiles?.username || 'anonim';
+    const isOwner = row.user_id === currentUser.id;
 
     card.innerHTML = `
       <div class="comm-header-row"><div class="comm-author">Paylaşan: <b style="color:var(--accent);">@${authorName}</b></div><div class="comm-date">${dateStr}</div></div>
-      <div class="comm-title">${row.title}</div><div style="font-size:13px; color:var(--text-dim); margin-bottom:6px; font-weight:600;">${row.program_data.days.length} Günlük Program</div>
+      <div class="comm-title"></div><div style="font-size:13px; color:var(--text-dim); margin-bottom:6px; font-weight:600;">${row.program_data.days.length} Günlük Program</div>
       <div class="comm-actions">
-        <button class="comm-btn view" onclick="viewingCommunityProgram = communityListCache.find(r=>r.id==='${row.id}'); currentSubDay=0; renderView();">İncele</button>
-        <button class="comm-btn add" onclick="cloneCommunityProgram('${row.id}')">Kopyala</button>${deleteBtnHtml}
+        <button class="comm-btn view">İncele</button>
+        <button class="comm-btn add">Kopyala</button>
+        ${isOwner ? '<button class="comm-btn delete">Ağdan Sil</button>' : ''}
       </div>`;
+    card.querySelector('.comm-title').textContent = row.title;
+    card.querySelector('.comm-btn.view').onclick = () => { viewingCommunityProgram = row; currentSubDay = 0; renderCommunity(); };
+    card.querySelector('.comm-btn.add').onclick = () => cloneCommunityProgram(row.id);
+    if (isOwner) card.querySelector('.comm-btn.delete').onclick = () => deleteCommunityProgram(row.id);
     main.appendChild(card);
   });
 }
@@ -2980,16 +2988,25 @@ async function renderCommunity(){
 function deleteCommunityProgram(programId) {
   showConfirmModal("Paylaştığınız bu programı topluluk ağından tamamen silmek istediğinize emin misiniz? (Kendi cihazınızdaki silinmez)", async () => {
     const { error } = await supabaseClient.from('programs').delete().eq('id', programId);
-    if(error) showAppToast("Silinirken hata oluştu: " + error.message); else renderCommunity();
+    if (error) showAppToast("Silinirken hata oluştu: " + error.message);
+    else renderCommunity();
   }, "Ağdan Sil");
 }
 
 async function cloneCommunityProgram(programId) {
-  const row = communityListCache.find(r => r.id === programId); if(!row) return;
-  const clonedProg = JSON.parse(JSON.stringify(row.program_data)); delete clonedProg.author_username;
-  clonedProg.id = cpUid(); clonedProg.days.forEach(d => { d.id = cpUid(); });
-  if(!cloudData.saved_programs) cloudData.saved_programs = [];
-  cloudData.saved_programs.push(clonedProg); await saveCloudData();
+  const row = communityListCache.find(r => r.id === programId);
+  if (!row) return;
+  const clonedProg = JSON.parse(JSON.stringify(row.program_data));
+  delete clonedProg.author_username;
+  clonedProg.id = cpUid();
+  clonedProg.days.forEach((d, idx) => {
+    d.id = cpUid();
+    const dName = d.name || d.title || d.shortLabel || `Gün ${idx + 1}`;
+    d.name = dName; d.title = dName; d.shortLabel = dName;
+  });
+  if (!cloudData.saved_programs) cloudData.saved_programs = [];
+  cloudData.saved_programs.push(clonedProg);
+  await saveCloudData();
   showAppToast(`"${clonedProg.name}" başarıyla kişisel listenize eklendi!`);
   currentDay = 1;
   selectedProgramId = clonedProg.id;
@@ -3234,11 +3251,15 @@ const EXERCISE_DB = {
   ]
 };
 
-let builderOpenPicker = JSON.parse(safeGetStorage('session', 'openPicker') || '{}');
+let builderOpenPicker = {};
+try { builderOpenPicker = JSON.parse(safeGetStorage('session', 'openPicker') || '{}'); } catch (e) {}
 
-// --- OLUŞTURUCU YAPI ---
-async function renderBuilder(){
+// --- OLUŞTURUCU & EDİTÖR ---
+function renderBuilder() {
+  clearPageIntervals();
+  const prevScroll = window.scrollY;
   const main = document.getElementById('main');
+  main.innerHTML = '';
   main.appendChild(createPageTopNav('<b>Program Oluşturucu</b>'));
 
   const topNote = document.createElement('div');
@@ -3248,55 +3269,98 @@ async function renderBuilder(){
   main.appendChild(topNote);
 
   const prog = getCustomProgram();
+  if (currentSubDay >= prog.days.length) currentSubDay = Math.max(0, prog.days.length - 1);
   const analysisContainer = document.createElement('div');
 
-  const countRow = document.createElement('div'); countRow.className = 'count-row';
+  const countRow = document.createElement('div');
+  countRow.className = 'count-row';
   countRow.innerHTML = `<div class="count-label">Program Gün Sayısı</div><div class="count-stepper"><button class="cs-minus">−</button><div class="count-num">${prog.days.length}</div><button class="cs-plus">+</button></div>`;
-  countRow.querySelector('.cs-minus').onclick = async () => { if(prog.days.length > 1){ prog.days.pop(); await saveCustomProgram(prog); currentSubDay = Math.max(0, currentSubDay - 1); renderBuilder(); } };
-  countRow.querySelector('.cs-plus').onclick = async () => { if(prog.days.length < 7){ prog.days.push({ id: cpUid(), name:`Gün ${prog.days.length+1}`, exercises: [] }); await saveCustomProgram(prog); currentSubDay = prog.days.length - 1; renderBuilder(); } };
+  countRow.querySelector('.cs-minus').onclick = () => {
+    if (prog.days.length > 1) {
+      prog.days.pop();
+      saveCustomProgram(prog);
+      currentSubDay = Math.min(currentSubDay, prog.days.length - 1);
+      renderBuilder();
+    }
+  };
+  countRow.querySelector('.cs-plus').onclick = () => {
+    if (prog.days.length < 7) {
+      prog.days.push({ id: cpUid(), name: `Gün ${prog.days.length + 1}`, exercises: [] });
+      saveCustomProgram(prog);
+      currentSubDay = prog.days.length - 1;
+      renderBuilder();
+    }
+  };
   main.appendChild(countRow);
 
-  const stContainer = document.createElement('div'); stContainer.className = 'sub-tabs-container';
+  const stContainer = document.createElement('div');
+  stContainer.className = 'sub-tabs-container';
   prog.days.forEach((d, i) => {
-    const st = document.createElement('div'); st.className = 'sub-tab' + (i === currentSubDay ? ' active' : '');
-    st.textContent = d.name || d.title || d.shortLabel || `Gün ${i+1}`;
-    st.onclick = () => { currentSubDay = i; renderBuilder(); }; stContainer.appendChild(st);
+    const st = document.createElement('div');
+    st.className = 'sub-tab' + (i === currentSubDay ? ' active' : '');
+    const labelText = (d.name !== undefined ? d.name : (d.title || d.shortLabel || '')).trim();
+    st.textContent = labelText || `Gün ${i + 1}`;
+    st.onclick = () => { currentSubDay = i; renderBuilder(); };
+    stContainer.appendChild(st);
   });
   main.appendChild(stContainer);
 
   const day = prog.days[currentSubDay];
-  if(day) {
-    const card = document.createElement('div'); card.className = 'day-card';
-    const head = document.createElement('div'); head.className = 'day-card-head';
+  if (day) {
+    const card = document.createElement('div');
+    card.className = 'day-card';
+    const head = document.createElement('div');
+    head.className = 'day-card-head';
 
-    const dayNameVal = day.name || day.title || day.shortLabel || '';
-    head.innerHTML = `<input class="day-name-input" value="${dayNameVal}" placeholder="Gün Adı (Örn: İtiş)" /><div class="day-time-badge" style="font-family:'IBM Plex Mono'; font-weight:700; color:var(--accent); font-size:16px; white-space:nowrap; margin-left:12px;">⏱ ~${calcDayTime(day)} dk</div>`;
-    head.querySelector('.day-name-input').oninput = async (e) => { day.name = e.target.value; await saveCustomProgram(prog); };
+    const dayNameVal = day.name !== undefined ? day.name : (day.title || day.shortLabel || '');
+    head.innerHTML = `<input class="day-name-input" placeholder="Gün Adı (Örn: İtiş)" /><div class="day-time-badge" style="font-family:'IBM Plex Mono'; font-weight:700; color:var(--accent); font-size:16px; white-space:nowrap; margin-left:12px;">⏱ ~${calcDayTime(day)} dk</div>`;
+    const dayInput = head.querySelector('.day-name-input');
+    dayInput.value = dayNameVal;
+    dayInput.oninput = (e) => {
+      const val = e.target.value;
+      day.name = val;
+      day.title = val;
+      day.shortLabel = val;
+      if (stContainer.children[currentSubDay]) {
+        stContainer.children[currentSubDay].textContent = val.trim() || `Gün ${currentSubDay + 1}`;
+      }
+      saveCustomProgram(prog);
+    };
     card.appendChild(head);
 
     const updateTimesUI = () => {
       head.querySelector('.day-time-badge').textContent = `⏱ ~${calcDayTime(day)} dk`;
-      card.querySelectorAll('.ex-time-badge').forEach((el, i) => { el.textContent = `Süre: ~${calcExTime(day.exercises[i].sets, day.exercises[i].rest)} dk`; });
+      card.querySelectorAll('.ex-time-badge').forEach((el, i) => {
+        if (day.exercises[i]) el.textContent = `Süre: ~${calcExTime(day.exercises[i].sets, day.exercises[i].rest)} dk`;
+      });
     };
 
     day.exercises.forEach((ex, exIdx) => {
-      const row = document.createElement('div'); row.className = 'added-ex-row';
-      let safeRest = ex.rest || '90'; if(typeof safeRest === 'string') safeRest = safeRest.replace(/sn/gi, '').trim(); if(!safeRest) safeRest = '90';
-      let safeReps = ex.reps; if (safeReps === undefined && ex.sr) { let parts = String(ex.sr).split('x'); safeReps = parts.length > 1 ? parts[1].trim() : ''; }
+      const row = document.createElement('div');
+      row.className = 'added-ex-row';
+      let safeRest = ex.rest || '90';
+      if (typeof safeRest === 'string') safeRest = safeRest.replace(/sn/gi, '').trim();
+      if (!safeRest) safeRest = '90';
+      let safeReps = ex.reps;
+      if (safeReps === undefined && ex.sr) {
+        const parts = String(ex.sr).split('x');
+        safeReps = parts.length > 1 ? parts[1].trim() : '';
+      }
       if (safeReps === undefined || safeReps === 'undefined') safeReps = '';
-      ex.reps = safeReps; ex.rest = safeRest + ' sn';
+      ex.reps = safeReps;
+      ex.rest = safeRest + ' sn';
 
       const upBtnHtml = exIdx === 0 ? '' : `<button class="move-btn up-btn">↑</button>`;
       const downBtnHtml = exIdx === day.exercises.length - 1 ? '' : `<button class="move-btn down-btn">↓</button>`;
 
       let secondaryText = '';
-      if(ex.secondaryMuscles && ex.secondaryMuscles.length > 0){
+      if (ex.secondaryMuscles && ex.secondaryMuscles.length > 0) {
         secondaryText = `<span style="font-size:10px; color:var(--accent);"> + ${ex.secondaryMuscles.map(m => MUSCLE_LABELS[m]).join(', ')}</span>`;
       }
 
       row.innerHTML = `
         <div class="added-ex-top">
-          <div><div class="added-ex-name">${ex.name}</div><div class="added-ex-muscle">${MUSCLE_LABELS[ex.muscleKey] || ''}${secondaryText} <span class="ex-time-badge" style="color:var(--accent); font-weight:700; margin-left:8px;">Süre: ~${calcExTime(ex.sets, ex.rest)} dk</span></div></div>
+          <div><div class="added-ex-name"></div><div class="added-ex-muscle">${MUSCLE_LABELS[ex.muscleKey] || ''}${secondaryText} <span class="ex-time-badge" style="color:var(--accent); font-weight:700; margin-left:8px;">Süre: ~${calcExTime(ex.sets, ex.rest)} dk</span></div></div>
           <div class="added-ex-actions">${upBtnHtml}${downBtnHtml}<button class="ex-remove">✕</button></div>
         </div>
         <div class="added-ex-controls">
@@ -3306,42 +3370,123 @@ async function renderBuilder(){
           <button class="picker-ex-preview">Görsel</button>
         </div>
       `;
+      row.querySelector('.added-ex-name').textContent = ex.name;
       row.querySelector('.picker-ex-preview').onclick = () => openImg(ex.name);
-      row.querySelector('.sets-input').oninput = async (e) => { ex.sets = parseFloat(e.target.value) || 0; await saveCustomProgram(prog); renderAnalysis(prog, analysisContainer); updateTimesUI(); };
-      row.querySelector('.reps-input').oninput = async (e) => { ex.reps = e.target.value; await saveCustomProgram(prog); };
-      row.querySelector('.rest-input').oninput = async (e) => { ex.rest = e.target.value ? e.target.value + ' sn' : '90 sn'; await saveCustomProgram(prog); updateTimesUI(); };
-      row.querySelector('.ex-remove').onclick = () => { day.exercises.splice(exIdx, 1); renderBuilder(); saveCustomProgram(prog); };
-      const upBtn = row.querySelector('.up-btn'); if(upBtn) { upBtn.onclick = () => { const temp = day.exercises[exIdx]; day.exercises[exIdx] = day.exercises[exIdx - 1]; day.exercises[exIdx - 1] = temp; renderBuilder(); saveCustomProgram(prog); }; }
-      const downBtn = row.querySelector('.down-btn'); if(downBtn) { downBtn.onclick = () => { const temp = day.exercises[exIdx]; day.exercises[exIdx] = day.exercises[exIdx + 1]; day.exercises[exIdx + 1] = temp; renderBuilder(); saveCustomProgram(prog); }; }
+      row.querySelector('.sets-input').oninput = (e) => {
+        ex.sets = parseFloat(e.target.value) || 0;
+        saveCustomProgram(prog);
+        renderAnalysis(prog, analysisContainer);
+        updateTimesUI();
+      };
+      row.querySelector('.reps-input').oninput = (e) => {
+        ex.reps = e.target.value;
+        saveCustomProgram(prog);
+      };
+      row.querySelector('.rest-input').oninput = (e) => {
+        ex.rest = e.target.value ? e.target.value + ' sn' : '90 sn';
+        saveCustomProgram(prog);
+        updateTimesUI();
+      };
+      row.querySelector('.ex-remove').onclick = () => {
+        day.exercises.splice(exIdx, 1);
+        saveCustomProgram(prog);
+        renderBuilder();
+      };
+      const upBtn = row.querySelector('.up-btn');
+      if (upBtn) {
+        upBtn.onclick = () => {
+          const temp = day.exercises[exIdx];
+          day.exercises[exIdx] = day.exercises[exIdx - 1];
+          day.exercises[exIdx - 1] = temp;
+          saveCustomProgram(prog);
+          renderBuilder();
+        };
+      }
+      const downBtn = row.querySelector('.down-btn');
+      if (downBtn) {
+        downBtn.onclick = () => {
+          const temp = day.exercises[exIdx];
+          day.exercises[exIdx] = day.exercises[exIdx + 1];
+          day.exercises[exIdx + 1] = temp;
+          saveCustomProgram(prog);
+          renderBuilder();
+        };
+      }
       card.appendChild(row);
     });
 
-    const addBtn = document.createElement('button'); addBtn.className = 'add-ex-btn'; addBtn.textContent = builderOpenPicker[day.id] ? '− Menüyü Kapat' : '+ Bu Güne Egzersiz Ekle';
-    addBtn.onclick = () => { builderOpenPicker[day.id] = !builderOpenPicker[day.id]; safeSetStorage('session', 'openPicker', JSON.stringify(builderOpenPicker)); renderBuilder(); };
+    const addBtn = document.createElement('button');
+    addBtn.className = 'add-ex-btn';
+    addBtn.textContent = builderOpenPicker[day.id] ? '− Menüyü Kapat' : '+ Bu Güne Egzersiz Ekle';
+    addBtn.onclick = () => {
+      builderOpenPicker[day.id] = !builderOpenPicker[day.id];
+      safeSetStorage('session', 'openPicker', JSON.stringify(builderOpenPicker));
+      renderBuilder();
+    };
     card.appendChild(addBtn);
 
-    if(builderOpenPicker[day.id]){
-      const picker = document.createElement('div'); picker.className = 'picker';
+    if (builderOpenPicker[day.id]) {
+      const picker = document.createElement('div');
+      picker.className = 'picker';
+      const groupKey = `group_${day.id}`;
+
       Object.keys(EXERCISE_DB).forEach(muscleKey => {
-        const groupKey = `group_${day.id}`;
-        const groupHead = document.createElement('div'); groupHead.className = 'picker-group-head';
+        const groupHead = document.createElement('div');
+        groupHead.className = 'picker-group-head';
         groupHead.innerHTML = `<span>${MUSCLE_LABELS[muscleKey]}</span><span class="picker-group-count">${EXERCISE_DB[muscleKey].length} hareket</span>`;
-        groupHead.onclick = () => { builderOpenPicker[groupKey] = (builderOpenPicker[groupKey] === muscleKey) ? null : muscleKey; safeSetStorage('session', 'openPicker', JSON.stringify(builderOpenPicker)); renderBuilder(); };
+
+        const list = document.createElement('div');
+        list.className = 'picker-ex-list' + (builderOpenPicker[groupKey] === muscleKey ? ' open' : '');
+
+        groupHead.onclick = () => {
+          const isOpen = list.classList.contains('open');
+          picker.querySelectorAll('.picker-ex-list').forEach(el => el.classList.remove('open'));
+          if (!isOpen) {
+            list.classList.add('open');
+            builderOpenPicker[groupKey] = muscleKey;
+          } else {
+            builderOpenPicker[groupKey] = null;
+          }
+          safeSetStorage('session', 'openPicker', JSON.stringify(builderOpenPicker));
+        };
         picker.appendChild(groupHead);
 
-        const list = document.createElement('div'); list.className = 'picker-ex-list' + (builderOpenPicker[groupKey] === muscleKey ? ' open' : '');
         EXERCISE_DB[muscleKey].forEach(dbEx => {
-          const item = document.createElement('div'); item.className = 'picker-ex-item';
-          item.innerHTML = `<span>${dbEx.name}</span><div style="display:flex; gap:10px; align-items:center;"><button class="picker-ex-preview">Görsel</button><span class="picker-ex-reps">${dbEx.reps}</span></div>`;
-          item.querySelector('.picker-ex-preview').addEventListener('click', (e) => { e.stopPropagation(); openImg(dbEx.name); });
-          item.addEventListener('click', async () => { day.exercises.push({ id: cpUid(), name: dbEx.name, muscleKey: muscleKey, sets: 3, reps: dbEx.reps, rest: dbEx.rest || '90 sn', secondaryMuscles: dbEx.secondaryMuscles || [] }); await saveCustomProgram(prog); renderBuilder(); });
+          const item = document.createElement('div');
+          item.className = 'picker-ex-item';
+          item.innerHTML = `<span class="ex-item-title"></span><div style="display:flex; gap:10px; align-items:center;"><button class="picker-ex-preview">Görsel</button><span class="picker-ex-reps">${dbEx.reps}</span></div>`;
+          item.querySelector('.ex-item-title').textContent = dbEx.name;
+          item.querySelector('.picker-ex-preview').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openImg(dbEx.name);
+          });
+          item.addEventListener('click', () => {
+            day.exercises.push({
+              id: cpUid(),
+              name: dbEx.name,
+              muscleKey: muscleKey,
+              sets: 3,
+              reps: dbEx.reps,
+              rest: dbEx.rest || '90 sn',
+              secondaryMuscles: dbEx.secondaryMuscles || []
+            });
+            saveCustomProgram(prog);
+            renderBuilder();
+          });
           list.appendChild(item);
         });
         picker.appendChild(list);
       });
-      const closeBtn = document.createElement('button'); closeBtn.className = 'picker-close'; closeBtn.textContent = 'Kapat';
-      closeBtn.onclick = () => { builderOpenPicker[day.id] = false; safeSetStorage('session', 'openPicker', JSON.stringify(builderOpenPicker)); renderBuilder(); };
-      picker.appendChild(closeBtn); card.appendChild(picker);
+      const closeBtn = document.createElement('button');
+      closeBtn.className = 'picker-close';
+      closeBtn.textContent = 'Kapat';
+      closeBtn.onclick = () => {
+        builderOpenPicker[day.id] = false;
+        safeSetStorage('session', 'openPicker', JSON.stringify(builderOpenPicker));
+        renderBuilder();
+      };
+      picker.appendChild(closeBtn);
+      card.appendChild(picker);
     }
     main.appendChild(card);
   }
@@ -3349,50 +3494,96 @@ async function renderBuilder(){
   main.appendChild(analysisContainer);
   renderAnalysis(prog, analysisContainer);
 
-  const saveRow = document.createElement('div'); saveRow.className = 'save-name-row';
-  let isEditing = !!prog.editing_id; let saveBtnText = isEditing ? 'Değişiklikleri Kaydet' : 'Listeme Ekle';
-  saveRow.innerHTML = `<input type="text" class="save-name-input" placeholder="Program İsmi (Örn: Hipertrofi)" value="${prog.name || ''}" />`;
+  const saveRow = document.createElement('div');
+  saveRow.className = 'save-name-row';
+  const isEditing = !!prog.editing_id;
+  const saveBtnText = isEditing ? 'Değişiklikleri Kaydet' : 'Listeme Ekle';
+  saveRow.innerHTML = `<input type="text" class="save-name-input" placeholder="Program İsmi (Örn: Hipertrofi)" />`;
+  const progNameInput = saveRow.querySelector('.save-name-input');
+  progNameInput.value = prog.name || '';
+  progNameInput.addEventListener('input', (e) => {
+    prog.name = e.target.value;
+    saveCustomProgram(prog);
+  });
 
-  const btnContainer = document.createElement('div'); btnContainer.className = 'editor-btn-container';
-  const clearBtn = document.createElement('button'); clearBtn.className = 'clear-draft-btn'; clearBtn.textContent = 'İptal Et / Sıfırla';
+  const btnContainer = document.createElement('div');
+  btnContainer.className = 'editor-btn-container';
+  const clearBtn = document.createElement('button');
+  clearBtn.className = 'clear-draft-btn';
+  clearBtn.textContent = 'İptal Et / Sıfırla';
   clearBtn.onclick = () => {
     showConfirmModal('Taslağı tamamen silmek ve sıfırdan başlamak istediğinize emin misiniz?', async () => {
-      cloudData.custom_program = { name: "", editing_id: null, days: [ { id: cpUid(), name:"Gün 1", exercises: [] } ] };
-      await saveCloudData(); currentSubDay = 0; renderBuilder();
+      cloudData.custom_program = { name: "", editing_id: null, days: [{ id: cpUid(), name: "Gün 1", exercises: [] }] };
+      await saveCloudData();
+      currentSubDay = 0;
+      renderBuilder();
     }, 'Taslağı Sıfırla');
   };
   btnContainer.appendChild(clearBtn);
 
-  const saveBtnNode = document.createElement('button'); saveBtnNode.className = 'save-name-btn'; saveBtnNode.textContent = saveBtnText; btnContainer.appendChild(saveBtnNode);
+  const saveBtnNode = document.createElement('button');
+  saveBtnNode.className = 'save-name-btn';
+  saveBtnNode.textContent = saveBtnText;
+  btnContainer.appendChild(saveBtnNode);
   saveRow.appendChild(btnContainer);
 
-  const saveToast2 = document.createElement('div'); saveToast2.className = 'save-toast';
-
-  saveRow.querySelector('.save-name-input').addEventListener('input', (e) => { prog.name = e.target.value; saveCustomProgram(prog); });
+  const saveToast2 = document.createElement('div');
+  saveToast2.className = 'save-toast';
 
   saveBtnNode.onclick = async () => {
-    const nameInput = saveRow.querySelector('.save-name-input'); const progName = nameInput.value.trim(); const hasAny = prog.days.some(d => d.exercises.length > 0);
-    if(!progName){ saveToast2.textContent = 'Lütfen programa bir isim verin.'; setTimeout(()=>{ saveToast2.textContent=''; }, 2200); return; }
-    if(!hasAny){ saveToast2.textContent = 'Kaydetmeden önce en az bir güne hareket ekleyin.'; setTimeout(()=>{ saveToast2.textContent=''; }, 2200); return; }
+    const progName = progNameInput.value.trim();
+    const hasAny = prog.days.some(d => d.exercises && d.exercises.length > 0);
+    if (!progName) {
+      saveToast2.textContent = 'Lütfen programa bir isim verin.';
+      setTimeout(() => { saveToast2.textContent = ''; }, 2200);
+      return;
+    }
+    if (!hasAny) {
+      saveToast2.textContent = 'Kaydetmeden önce en az bir güne hareket ekleyin.';
+      setTimeout(() => { saveToast2.textContent = ''; }, 2200);
+      return;
+    }
 
     const targetProgId = prog.editing_id || cpUid();
     const newProgram = {
-      id: targetProgId, name: progName,
-      days: prog.days.map(d => ({
-        id: d.id || cpUid(),
-        shortLabel: d.name, title: d.name, note: '',
-        exercises: d.exercises.map(ex => ({ id: ex.id || cpUid(), blok: MUSCLE_LABELS[ex.muscleKey] || '', name: ex.name, sr: ex.reps ? `${ex.sets}x${ex.reps}` : `${ex.sets} Set`, sets: ex.sets, reps: ex.reps, muscleKey: ex.muscleKey, rest: ex.rest || '90 sn', start: 0, secondaryMuscles: ex.secondaryMuscles || [], }))
-      })),
+      id: targetProgId,
+      name: progName,
+      days: prog.days.map((d, dIdx) => {
+        const finalDayName = (d.name !== undefined ? d.name : (d.title || d.shortLabel || '')).trim() || `Gün ${dIdx + 1}`;
+        return {
+          id: d.id || cpUid(),
+          name: finalDayName,
+          shortLabel: finalDayName,
+          title: finalDayName,
+          note: '',
+          exercises: d.exercises.map(ex => ({
+            id: ex.id || cpUid(),
+            blok: MUSCLE_LABELS[ex.muscleKey] || '',
+            name: ex.name,
+            sr: ex.reps ? `${ex.sets}x${ex.reps}` : `${ex.sets} Set`,
+            sets: ex.sets,
+            reps: ex.reps,
+            muscleKey: ex.muscleKey,
+            rest: ex.rest || '90 sn',
+            start: 0,
+            secondaryMuscles: ex.secondaryMuscles || []
+          }))
+        };
+      })
     };
 
-    if(!cloudData.saved_programs) cloudData.saved_programs = [];
-    if(prog.editing_id) {
+    if (!cloudData.saved_programs) cloudData.saved_programs = [];
+    if (prog.editing_id) {
       const pIndex = cloudData.saved_programs.findIndex(p => p.id === prog.editing_id);
-      if(pIndex !== -1) cloudData.saved_programs[pIndex] = newProgram; else cloudData.saved_programs.push(newProgram);
-    } else { cloudData.saved_programs.push(newProgram); }
+      if (pIndex !== -1) cloudData.saved_programs[pIndex] = newProgram;
+      else cloudData.saved_programs.push(newProgram);
+    } else {
+      cloudData.saved_programs.push(newProgram);
+    }
 
     saveToast2.textContent = 'Kaydediliyor...';
-    cloudData.custom_program = { name: "", editing_id: null, days: [ { id: cpUid(), name:"Gün 1", exercises: [] } ] };
+    cloudData.custom_program = { name: "", editing_id: null, days: [{ id: cpUid(), name: "Gün 1", exercises: [] }] };
+    if (cloudSaveTimeout) clearTimeout(cloudSaveTimeout);
     await saveCloudData();
     saveToast2.textContent = `"${progName}" başarıyla kaydedildi ✓`;
     setTimeout(() => {
@@ -3402,37 +3593,59 @@ async function renderBuilder(){
       currentSubDay = 0;
       renderTabs();
       renderView();
-    }, 600);
+    }, 500);
   };
-  main.appendChild(saveRow); main.appendChild(saveToast2);
+  main.appendChild(saveRow);
+  main.appendChild(saveToast2);
+  window.scrollTo(0, prevScroll);
 }
 
-function renderAnalysis(prog, container){
+function renderAnalysis(prog, container) {
   container.className = 'analysis-section';
-  const ana_totals = {}; const yard_totals = {};
+  const ana_totals = {};
+  const yard_totals = {};
   Object.keys(MUSCLE_LABELS).forEach(k => { ana_totals[k] = 0; yard_totals[k] = 0; });
 
   prog.days.forEach(d => {
-    if(!d.exercises) return;
+    if (!d.exercises) return;
     d.exercises.forEach(ex => {
-      let sets = ex.sets; if(sets === undefined && ex.sr) { let m = String(ex.sr).match(/^(\d+)/); if(m) sets = parseInt(m[1]); } sets = parseFloat(sets) || 0;
+      let sets = ex.sets;
+      if (sets === undefined && ex.sr) {
+        const m = String(ex.sr).match(/^(\d+)/);
+        if (m) sets = parseInt(m[1], 10);
+      }
+      sets = parseFloat(sets) || 0;
 
-      let mk = ex.muscleKey; if(!mk) { for(let k in EXERCISE_DB) { if(EXERCISE_DB[k].find(dbEx => dbEx.name === ex.name)) { mk = k; break; } } }
-      if(mk && ana_totals[mk] !== undefined) ana_totals[mk] += sets;
+      let mk = ex.muscleKey;
+      if (!mk) {
+        for (let k in EXERCISE_DB) {
+          if (EXERCISE_DB[k].find(dbEx => dbEx.name === ex.name)) { mk = k; break; }
+        }
+      }
+      if (mk && ana_totals[mk] !== undefined) ana_totals[mk] += sets;
 
-      if(ex.secondaryMuscles && ex.secondaryMuscles.length > 0){
-        ex.secondaryMuscles.forEach(smk => { if(yard_totals[smk] !== undefined) yard_totals[smk] += (sets * 0.5); });
-      } else if(mk) {
+      if (ex.secondaryMuscles && ex.secondaryMuscles.length > 0) {
+        ex.secondaryMuscles.forEach(smk => { if (yard_totals[smk] !== undefined) yard_totals[smk] += (sets * 0.5); });
+      } else if (mk) {
         const dbEx = EXERCISE_DB[mk]?.find(e => e.name === ex.name);
-        if(dbEx && dbEx.secondaryMuscles){
-          dbEx.secondaryMuscles.forEach(smk => { if(yard_totals[smk] !== undefined) yard_totals[smk] += (sets * 0.5); });
+        if (dbEx && dbEx.secondaryMuscles) {
+          dbEx.secondaryMuscles.forEach(smk => { if (yard_totals[smk] !== undefined) yard_totals[smk] += (sets * 0.5); });
         }
       }
     });
   });
 
-  const getColor = (mk) => { const s = (ana_totals[mk] || 0) + (yard_totals[mk] || 0); if(s<=0) return 'var(--status-zero)'; if(s<10) return 'var(--status-low)'; if(s<=20) return 'var(--status-ok)'; return 'var(--status-high)'; };
-  const getTextColor = (mk) => { const s = (ana_totals[mk] || 0) + (yard_totals[mk] || 0); return s<=0 ? 'var(--text-dim)' : getColor(mk); };
+  const getColor = (mk) => {
+    const s = (ana_totals[mk] || 0) + (yard_totals[mk] || 0);
+    if (s <= 0) return 'var(--status-zero)';
+    if (s < 10) return 'var(--status-low)';
+    if (s <= 20) return 'var(--status-ok)';
+    return 'var(--status-high)';
+  };
+  const getTextColor = (mk) => {
+    const s = (ana_totals[mk] || 0) + (yard_totals[mk] || 0);
+    return s <= 0 ? 'var(--text-dim)' : getColor(mk);
+  };
 
   const makeLabel = (x, y, align, key) => {
     const totalSets = (ana_totals[key] || 0) + (yard_totals[key] || 0);
@@ -3440,8 +3653,7 @@ function renderAnalysis(prog, container){
     const yard = Math.round((yard_totals[key] || 0) * 10) / 10;
     const color = getTextColor(key);
     const anchor = align === 'left' ? 'end' : 'start';
-
-    let setStr = totalSets > 0 ? `${Math.round(totalSets*10)/10} Set (${ana}A + ${yard}Y)` : `0 Set`;
+    const setStr = totalSets > 0 ? `${Math.round(totalSets * 10) / 10} Set (${ana}A + ${yard}Y)` : `0 Set`;
 
     return `
       <text x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}">
@@ -3456,58 +3668,42 @@ function renderAnalysis(prog, container){
       <div class="svg-box">
         <div class="anatomy-label-title">ÖN ANATOMİ</div>
         <svg viewBox="-50 0 500 400" width="100%" height="auto">
-
           <circle cx="200" cy="25" r="20" class="human-base"/>
           <path d="M 190 40 L 210 40 Q 215 50 215 60 L 185 60 Q 185 50 190 40 Z" class="human-base"/>
-
           <path d="M 198 60 L 165 60 Q 145 75 165 105 Q 185 110 198 105 Z" fill="${getColor('gogus')}" class="human-shape"/>
           <path d="M 202 60 L 235 60 Q 255 75 235 105 Q 215 110 202 105 Z" fill="${getColor('gogus')}" class="human-shape"/>
-
           <rect x="174" y="112" width="24" height="18" rx="5" fill="${getColor('karin')}" class="human-shape"/>
           <rect x="202" y="112" width="24" height="18" rx="5" fill="${getColor('karin')}" class="human-shape"/>
           <rect x="174" y="133" width="24" height="18" rx="5" fill="${getColor('karin')}" class="human-shape"/>
           <rect x="202" y="133" width="24" height="18" rx="5" fill="${getColor('karin')}" class="human-shape"/>
           <rect x="174" y="154" width="24" height="18" rx="5" fill="${getColor('karin')}" class="human-shape"/>
           <rect x="202" y="154" width="24" height="18" rx="5" fill="${getColor('karin')}" class="human-shape"/>
-
           <path d="M 171 112 L 155 120 Q 145 145 171 172 Z" fill="${getColor('karin')}" class="human-shape"/>
           <path d="M 229 112 L 245 120 Q 255 145 229 172 Z" fill="${getColor('karin')}" class="human-shape"/>
-
           <path d="M 160 60 Q 115 50 125 105 Q 135 120 145 110 Q 155 85 162 60 Z" fill="${getColor('omuz')}" class="human-shape"/>
           <path d="M 240 60 Q 285 50 275 105 Q 265 120 255 110 Q 245 85 238 60 Z" fill="${getColor('omuz')}" class="human-shape"/>
-
           <path d="M 142 112 Q 115 115 120 160 Q 135 165 145 155 Q 150 135 145 112 Z" fill="${getColor('biceps')}" class="human-shape"/>
           <path d="M 258 112 Q 285 115 280 160 Q 265 165 255 155 Q 250 135 255 112 Z" fill="${getColor('biceps')}" class="human-shape"/>
-
           <path d="M 142 165 Q 105 175 115 220 Q 130 220 138 200 Q 145 180 142 165 Z" fill="${getColor('onkol')}" class="human-shape"/>
           <path d="M 258 165 Q 295 175 285 220 Q 270 220 262 200 Q 255 180 258 165 Z" fill="${getColor('onkol')}" class="human-shape"/>
-
           <path d="M 198 175 L 174 175 Q 160 185 198 185 Z" fill="${getColor('quad')}" class="human-shape"/>
           <path d="M 202 175 L 226 175 Q 240 185 202 185 Z" fill="${getColor('quad')}" class="human-shape"/>
-
           <path d="M 165 188 Q 140 230 155 280 Q 165 285 170 230 Z" fill="${getColor('quad')}" class="human-shape"/>
           <path d="M 175 188 Q 170 230 172 280 Q 190 285 198 225 L 198 188 Z" fill="${getColor('quad')}" class="human-shape"/>
           <path d="M 235 188 Q 260 230 245 280 Q 235 285 230 230 Z" fill="${getColor('quad')}" class="human-shape"/>
           <path d="M 225 188 Q 230 230 228 280 Q 210 285 202 225 L 202 188 Z" fill="${getColor('quad')}" class="human-shape"/>
-
           <path d="M 172 285 Q 150 330 160 375 L 182 375 Q 190 330 185 288 Z" class="human-base"/>
           <path d="M 228 285 Q 250 330 240 375 L 218 375 Q 210 330 215 288 Z" class="human-base"/>
-
           <path d="M 175 80 L 85 80" class="svg-line"/>
           ${makeLabel(75, 75, 'left', 'gogus')}
-
           <path d="M 175 140 L 85 140" class="svg-line"/>
           ${makeLabel(75, 135, 'left', 'karin')}
-
           <path d="M 120 185 L 85 185" class="svg-line"/>
           ${makeLabel(75, 180, 'left', 'onkol')}
-
           <path d="M 165 250 L 85 250" class="svg-line"/>
           ${makeLabel(75, 245, 'left', 'quad')}
-
           <path d="M 255 80 L 315 80" class="svg-line"/>
           ${makeLabel(325, 75, 'right', 'omuz')}
-
           <path d="M 265 140 L 315 140" class="svg-line"/>
           ${makeLabel(325, 135, 'right', 'biceps')}
         </svg>
@@ -3516,54 +3712,38 @@ function renderAnalysis(prog, container){
       <div class="svg-box">
         <div class="anatomy-label-title">ARKA ANATOMİ</div>
         <svg viewBox="-50 0 500 400" width="100%" height="auto">
-
           <circle cx="200" cy="25" r="20" class="human-base"/>
           <path d="M 190 40 L 210 40 Q 215 50 215 60 L 185 60 Q 185 50 190 40 Z" class="human-base"/>
-
           <path d="M 198 45 L 175 60 Q 185 85 198 110 Z" fill="${getColor('sirt')}" class="human-shape"/>
           <path d="M 202 45 L 225 60 Q 215 85 202 110 Z" fill="${getColor('sirt')}" class="human-shape"/>
-
           <path d="M 198 115 L 170 65 Q 130 85 140 125 Q 155 165 178 185 L 198 150 Z" fill="${getColor('sirt')}" class="human-shape"/>
           <path d="M 202 115 L 230 65 Q 270 85 260 125 Q 245 165 222 185 L 202 150 Z" fill="${getColor('sirt')}" class="human-shape"/>
-
           <path d="M 198 155 L 165 175 Q 180 185 198 185 Z" fill="${getColor('sirt')}" class="human-shape"/>
           <path d="M 202 155 L 235 175 Q 220 185 202 185 Z" fill="${getColor('sirt')}" class="human-shape"/>
-
           <path d="M 160 60 Q 115 50 125 105 Q 135 120 145 110 Q 155 85 162 60 Z" fill="${getColor('omuz')}" class="human-shape"/>
           <path d="M 240 60 Q 285 50 275 105 Q 265 120 255 110 Q 245 85 238 60 Z" fill="${getColor('omuz')}" class="human-shape"/>
-
           <path d="M 142 112 Q 115 115 120 160 Q 135 165 145 155 Q 150 135 145 112 Z" fill="${getColor('triceps')}" class="human-shape"/>
           <path d="M 258 112 Q 285 115 280 160 Q 265 165 255 155 Q 250 135 255 112 Z" fill="${getColor('triceps')}" class="human-shape"/>
-
           <path d="M 142 165 Q 105 175 115 220 Q 130 220 138 200 Q 145 180 142 165 Z" fill="${getColor('onkol')}" class="human-shape"/>
           <path d="M 258 165 Q 295 175 285 220 Q 270 220 262 200 Q 255 180 258 165 Z" fill="${getColor('onkol')}" class="human-shape"/>
-
           <path d="M 198 180 L 170 180 Q 140 190 155 230 Q 175 240 198 230 Z" fill="${getColor('kalca')}" class="human-shape"/>
           <path d="M 202 180 L 230 180 Q 260 190 245 230 Q 225 240 202 230 Z" fill="${getColor('kalca')}" class="human-shape"/>
-
           <path d="M 165 235 Q 145 260 155 305 Q 165 300 172 265 Z" fill="${getColor('hamstring')}" class="human-shape"/>
           <path d="M 175 232 Q 170 265 160 305 Q 175 310 185 305 Q 198 260 195 225 Z" fill="${getColor('hamstring')}" class="human-shape"/>
           <path d="M 225 232 Q 230 265 240 305 Q 225 310 215 305 Q 202 260 205 225 Z" fill="${getColor('hamstring')}" class="human-shape"/>
           <path d="M 235 235 Q 255 260 245 305 Q 235 300 228 265 Z" fill="${getColor('hamstring')}" class="human-shape"/>
-
           <path d="M 160 310 Q 145 335 162 375 L 180 375 Q 192 340 185 310 Z" fill="${getColor('baldir')}" class="human-shape"/>
           <path d="M 240 310 Q 255 335 238 375 L 220 375 Q 208 340 215 310 Z" fill="${getColor('baldir')}" class="human-shape"/>
-
           <path d="M 160 100 L 85 100" class="svg-line"/>
           ${makeLabel(75, 95, 'left', 'sirt')}
-
           <path d="M 165 210 L 85 210" class="svg-line"/>
           ${makeLabel(75, 205, 'left', 'kalca')}
-
           <path d="M 165 270 L 85 270" class="svg-line"/>
           ${makeLabel(75, 265, 'left', 'hamstring')}
-
           <path d="M 255 80 L 315 80" class="svg-line"/>
           ${makeLabel(325, 75, 'right', 'omuz')}
-
           <path d="M 265 140 L 315 140" class="svg-line"/>
           ${makeLabel(325, 135, 'right', 'triceps')}
-
           <path d="M 225 340 L 315 340" class="svg-line"/>
           ${makeLabel(325, 335, 'right', 'baldir')}
         </svg>

@@ -12547,7 +12547,7 @@ html.light-theme #workout-summary-screen{background:var(--bg);}
 /* v10.2 — mobile workout cockpit: load first, compact recovery below, no artificial gaps. */
 @media (max-width: 720px) {
   #workout-mode-screen {
-    display: flex !important;
+    /* Keep the initial inline display:none state. openWorkoutMode() sets display:flex when started. */
     flex-direction: column !important;
     width: 100% !important;
     height: 100dvh !important;

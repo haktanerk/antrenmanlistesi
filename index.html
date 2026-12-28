@@ -22,8 +22,8 @@
       // with the unified Carbon Titanium / Kinetic Volt design requested for v6.
       var visualSystemKey = 'trakCarbonTitaniumV6';
       if (window.localStorage.getItem(visualSystemKey) !== '1') {
-        window.localStorage.setItem('trakTheme', 'dark');
-        window.localStorage.setItem('trakAccent', 'volt');
+        // Apply the Carbon identity without overwriting a user's saved light/dark choice.
+        if (!window.localStorage.getItem('trakAccent')) window.localStorage.setItem('trakAccent', 'volt');
         window.localStorage.setItem(visualSystemKey, '1');
       }
       var isLight = window.localStorage.getItem('trakTheme') === 'light';
@@ -7273,6 +7273,10 @@ function buildSetDetailsPanel(panel, ex, dayId, idx, setsTotal, defaultWeight, d
 
   const renderRows = () => {
     panel.innerHTML = `
+      <div class="set-details-toolbar">
+        <div class="set-details-toolbar-copy"><strong>SET DÜZENLEME</strong><span>Yük · tekrar · set tipi · RPE / RIR</span></div>
+        <button type="button" class="set-details-close" aria-label="Set düzenleme panelini kapat">✕ Kapat</button>
+      </div>
       <div class="set-detail-head">
         <span>Sil</span><span>#</span><span>Tip</span><span>KG</span><span>Tekrar</span><span>RPE</span><span>RIR</span><span>✓</span>
       </div>
@@ -7283,6 +7287,18 @@ function buildSetDetailsPanel(panel, ex, dayId, idx, setsTotal, defaultWeight, d
       <input type="text" class="ex-note-input" placeholder="Hareket notu (ör: sol omuz iyi, sonraki seans +2.5 kg)..." value="${escapeHtml(noteVal)}" />
     `;
     const rowsWrap = panel.querySelector('.sd-rows');
+    const closeButton = panel.querySelector('.set-details-close');
+    if (closeButton) closeButton.onclick = () => {
+      panel.classList.remove('open');
+      const owner = panel.closest('.wm-card, .card');
+      const trigger = owner && owner.querySelector('.details-toggle-btn');
+      if (trigger) {
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.textContent = owner.classList.contains('wm-card')
+          ? '＋ Set detayları · RPE / RIR / Not'
+          : '▾ Set Detayları (W/N/D/F, RPE/RIR & Not)';
+      }
+    };
     logs.forEach((s, si) => {
       const row = document.createElement('div');
       row.className = 'set-detail-row';
@@ -7650,6 +7666,7 @@ function renderDaySection(day, main, isReadOnly) {
     }, name => { sessionExerciseName = name; });
     toggleBtn.onclick = () => {
       const open = panel.classList.toggle('open');
+      toggleBtn.setAttribute('aria-expanded', String(open));
       toggleBtn.textContent = open ? '▴ Set Detaylarını Gizle' : '▾ Set Detayları (W/N/D/F, RPE/RIR & Not)';
     };
 
@@ -8028,7 +8045,8 @@ function buildWMCarousel() {
     });
     toggleBtn.onclick = () => {
       const open = panel.classList.toggle('open');
-      toggleBtn.textContent = open ? '▴ Set Detaylarını Gizle' : '▾ Set Detayları (RPE/RIR) & Not';
+      toggleBtn.setAttribute('aria-expanded', String(open));
+      toggleBtn.textContent = open ? '▴ Set Detaylarını Gizle' : '＋ Set detayları · RPE / RIR / Not';
       requestAnimationFrame(alignWMTrack);
     };
 
@@ -11066,9 +11084,17 @@ function renderAnalysis(prog, container) {
   }
 
   function recentReadiness() {
-    const records=Object.values(state().__meta_readiness||{}).filter(x=>x && x.date && Date.now()-new Date(x.date+'T23:59:59').getTime()<=7*DAY);
-    const mean=key=>records.length?records.reduce((s,r)=>s+(Number(r[key])||0),0)/records.length:null;
-    return { records, fatigue:mean('fatigue'), soreness:mean('soreness'), sleep:mean('sleepHours'), motivation:mean('motivation') };
+    const now = Date.now();
+    const records = Object.values(state().__meta_readiness || {}).filter(x => {
+      if (!x || !x.date) return false;
+      const stamp = new Date(x.date + 'T23:59:59').getTime();
+      return Number.isFinite(stamp) && stamp <= now && now - stamp <= 7 * DAY;
+    });
+    const mean = key => {
+      const values = records.map(r => r[key]).filter(value => value !== '' && value != null && Number.isFinite(Number(value))).map(Number);
+      return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+    };
+    return { records, fatigue: mean('fatigue'), soreness: mean('soreness'), sleep: mean('sleepHours'), motivation: mean('motivation') };
   }
   function buildInsights() {
     const rows=history().map(row=>({row,date:dateOf(row)})).filter(x=>x.date);
@@ -11147,15 +11173,108 @@ function renderAnalysis(prog, container) {
     return insights.sort((a,b)=>a.priority-b.priority).slice(0,5);
   }
   function renderCoachPanel(panel) {
-    const insights=buildInsights();
-    const icon={consistency:'◷',load:'↗',muscle:'◉',patterns:'⌘',performance:'↟',readiness:'⌁',data:'＋',steady:'✓'};
-    const color={consistency:'blue',load:'amber',muscle:'violet',patterns:'blue',performance:'green',readiness:'amber',data:'muted',steady:'green'};
-    panel.innerHTML=`
-      <div class="tf3-heading-row"><div><div class="tf3-kicker">KİŞİSELLEŞTİRİLMİŞ GERİ BİLDİRİM</div><h3>Koç değerlendirmeleri</h3></div><span class="tf3-chip">${insights.length} öncelikli içgörü</span></div>
-      <div class="tf3-muted">Her kart farklı bir veri alanını inceler. Öneriler kaydedilmiş antrenmanlardan üretilir; eksik veya tahmini veriler açıkça belirtilir. Bu modül antrenörün, hekimin veya birebir teknik değerlendirmenin yerine geçmez.</div>
-      <div class="tf3-insights">${insights.map(item=>`<article class="tf3-insight"><div class="tf3-insight-top"><span class="tf3-insight-icon ${color[item.kind]||'muted'}">${icon[item.kind]||'•'}</span><div class="tf3-insight-main"><small>${escapeHTML(({consistency:'DEVAMLILIK',load:'ANTRENMAN YÜKÜ',muscle:'KAS DAĞILIMI',patterns:'HAREKET ÇEŞİTLİLİĞİ',performance:'PERFORMANS',readiness:'HAZIR OLUŞ',data:'VERİ YETERLİLİĞİ',steady:'GENEL DURUM'})[item.kind]||'KOÇ NOTU')}</small><b>${escapeHTML(item.title)}</b></div></div><div class="tf3-insight-body"><p>${escapeHTML(item.why)}</p><div class="tf3-action"><b>Önerilen sonraki adım</b><span>${escapeHTML(item.action)}</span></div><div class="tf3-evidence"><span><b>Dayanak:</b> ${escapeHTML(item.evidence)}</span><span><b>Güven:</b> ${escapeHTML(item.confidence)}</span></div></div></article>`).join('')}</div>
-      <details class="tf3-science"><summary>Koç hangi ilkelerle değerlendiriyor?</summary><div class="tf3-science-body"><p><b>1. Hedefe göre yük ve hacim:</b> Kas gelişimi, kuvvet ve genel kondisyon aynı reçeteyle değerlendirilmez. Haftalık set katkısı; hareket sıklığı, efor, deneyim ve toparlanmayla birlikte yorumlanır. 10+ set/hafta, hipertrofi için popülasyon düzeyinde doz-yanıt bulgularından biridir; kişisel ve değişmez bir eşik değildir.</p><p><b>2. Hareket ailesi:</b> Diz baskın, kalça baskın, üst gövde itiş/çekiş ve gövde kontrolü gibi ailelerin programa nasıl dağıldığı izlenir. Taşıma, patlayıcı güç, kondisyon, aksesuar ve mobilite hareketleri ayrıca sınıflandırılır.</p><p><b>3. İlerleme:</b> Tek bir seanstan karar vermek yerine tekrar, yük ve tahmini 1RM eğilimi birkaç kayıt boyunca karşılaştırılır. RPE/RIR verisi varsa efor bağlamı eklenir.</p><p><b>4. Hazır oluş:</b> Uyku, yorgunluk ve kas ağrısı kullanıcı beyanı olarak değerlendirilir; fizyolojik toparlanma ölçümü gibi sunulmaz.</p><div class="tf3-source-links"><a href="https://acsm.org/resistance-training-guidelines-update-2026/" target="_blank" rel="noopener">ACSM 2026 direnç antrenmanı güncellemesi ↗</a><a href="https://pubmed.ncbi.nlm.nih.gov/41843416/" target="_blank" rel="noopener">ACSM pozisyon bildirisi · PubMed ↗</a><a href="https://www.nsca.com/contentassets/3d09f06f0b4c4f6fbd8cc382ed1f3d4a/ptq-10.2.1-progressive-strategies-for-teaching-fundamental-resistance-training-movement-patterns.pdf" target="_blank" rel="noopener">NSCA temel direnç antrenmanı hareket paternleri ↗</a><a href="https://pubmed.ncbi.nlm.nih.gov/41343037/" target="_blank" rel="noopener">Haftalık hacim ve sıklık doz-yanıt meta-regresyonu ↗</a></div></div></details>
+    const insights = buildInsights();
+    const now = Date.now();
+    const allRows = history().map(row => ({ row, date: dateOf(row) })).filter(item => item.date);
+    const recent28 = allRows.filter(item => now - item.date.getTime() <= 28 * DAY);
+    const recent7 = allRows.filter(item => now - item.date.getTime() <= 7 * DAY);
+    const activeDays28 = new Set(recent28.map(item => dateKey(item.date))).size;
+    const sets7 = recent7.reduce((sum, item) => sum + rowMetrics(item.row).sets, 0);
+    const volume7 = recent7.reduce((sum, item) => sum + rowMetrics(item.row).volume, 0);
+    const prefs = state().__meta_coach_preferences || {};
+    const targetDays = Math.max(1, Math.min(7, Number(prefs.trainingDays) || 4));
+    let rpeTotal = 0, rpeCovered = 0;
+    recent28.forEach(item => exList(item.row).forEach(ex => {
+      (Array.isArray(ex.setDetails) ? ex.setDetails : []).forEach(set => {
+        if (!set || set.type === 'W') return;
+        rpeTotal++;
+        if ((set.rpe !== '' && set.rpe != null) || (set.rir !== '' && set.rir != null)) rpeCovered++;
+      });
+    }));
+    const effortCoverage = rpeTotal ? Math.round(rpeCovered / rpeTotal * 100) : null;
+    const ready = recentReadiness();
+    const top = insights[0] || null;
+    const status = top?.kind === 'readiness'
+      ? { label: 'Hazır oluşu gözden geçir', tone: 'amber' }
+      : top && top.priority <= 1
+        ? { label: 'Öncelikli koç notu var', tone: 'lime' }
+        : recent28.length < 4
+          ? { label: 'Veri birikimi sürüyor', tone: 'blue' }
+          : { label: 'Öncelikli uyarı yok', tone: 'lime' };
+    const category = {
+      consistency: 'DEVAMLILIK', load: 'ANTRENMAN YÜKÜ', muscle: 'KAS DAĞILIMI',
+      patterns: 'HAREKET ÇEŞİTLİLİĞİ', performance: 'PERFORMANS',
+      readiness: 'HAZIR OLUŞ', data: 'VERİ YETERLİLİĞİ', steady: 'GENEL DURUM'
+    };
+    const icon = { consistency: '◷', load: '↗', muscle: '◉', patterns: '⌘', performance: '↟', readiness: '⌁', data: '＋', steady: '✓' };
+    const tone = { consistency: 'blue', load: 'amber', muscle: 'violet', patterns: 'blue', performance: 'green', readiness: 'amber', data: 'muted', steady: 'green' };
+    const renderInsight = (item, index) => `
+      <details class="tf4-insight" ${index === 0 ? 'open' : ''}>
+        <summary>
+          <span class="tf4-insight-icon ${tone[item.kind] || 'muted'}">${icon[item.kind] || '•'}</span>
+          <span class="tf4-insight-heading"><small>${escapeHTML(category[item.kind] || 'KOÇ NOTU')}</small><b>${escapeHTML(item.title)}</b></span>
+          <span class="tf4-insight-chevron">⌄</span>
+        </summary>
+        <div class="tf4-insight-content">
+          <p>${escapeHTML(item.why)}</p>
+          <div class="tf4-coach-action"><small>ÖNERİLEN SONRAKİ ADIM</small><span>${escapeHTML(item.action)}</span></div>
+          <div class="tf4-insight-evidence"><span><b>Dayanak</b>${escapeHTML(item.evidence)}</span><span><b>Güven düzeyi</b>${escapeHTML(item.confidence)}</span></div>
+        </div>
+      </details>`;
+
+    panel.innerHTML = `
+      <div class="tf4-coach-hero">
+        <div class="tf4-coach-orbit" aria-hidden="true"></div>
+        <div class="tf4-coach-brand"><span class="tf4-coach-brand-mark">✦</span><span>TRAK <b>INTELLIGENCE</b> <i>/ TRAINING COACH</i></span></div>
+        <div class="tf4-coach-hero-row">
+          <div><div class="tf4-coach-eyebrow">KİŞİSEL PERFORMANS ANALİZİ</div><h3>Antrenmanının<br><em>net fotoğrafı.</em></h3></div>
+          <span class="tf4-coach-status ${status.tone}"><i></i>${status.label}</span>
+        </div>
+        <p class="tf4-coach-intro">Kayıtlı antrenmanlarını, set hacmini, performans eğilimlerini ve kendi hazır oluş bildirimlerini birlikte yorumluyorum. Her değerlendirme dayandığı veriyle birlikte sunulur.</p>
+        <div class="tf4-coach-kpis">
+          <div><small>SON 28 GÜN</small><strong>${fmt(recent28.length)}</strong><span>tamamlanan seans</span></div>
+          <div><small>SON 7 GÜN</small><strong>${fmt(sets7)}</strong><span>${fmt(volume7 / 1000, 1)} t tahmini tonaj</span></div>
+          <div><small>HAFTALIK SIKLIK</small><strong>${fmt(activeDays28 / 4, 1)} / ${targetDays}</strong><span>ortalama gün / kişisel hedef</span></div>
+          <div><small>RPE / RIR KAYDI</small><strong>${effortCoverage == null ? '—' : `${effortCoverage}%`}</strong><span>${rpeTotal ? `${rpeCovered}/${rpeTotal} sette` : 'henüz set verisi yok'}</span></div>
+        </div>
+      </div>
+
+      <section class="tf4-coach-section">
+        <div class="tf4-section-head"><div><small>01 / ÖNCELİKLİ DEĞERLENDİRME</small><h4>Koçun odağı</h4></div><span class="tf4-count-pill">${insights.length} içgörü</span></div>
+        ${top ? `<article class="tf4-featured-insight ${tone[top.kind] || 'muted'}"><div class="tf4-featured-top"><span class="tf4-insight-icon ${tone[top.kind] || 'muted'}">${icon[top.kind] || '•'}</span><div><small>${escapeHTML(category[top.kind] || 'KOÇ NOTU')}</small><h5>${escapeHTML(top.title)}</h5></div></div><p>${escapeHTML(top.why)}</p><div class="tf4-coach-action"><small>ŞİMDİ NE YAPABİLİRSİN?</small><span>${escapeHTML(top.action)}</span></div><div class="tf4-insight-evidence"><span><b>Veri dayanağı</b>${escapeHTML(top.evidence)}</span><span><b>Güven</b>${escapeHTML(top.confidence)}</span></div></article>` : '<div class="tf4-empty">Henüz değerlendirme üretilemedi. Antrenman kayıtların geldikçe bu alan kişisel içgörülerle güncellenecek.</div>'}
+      </section>
+
+      <section class="tf4-coach-section">
+        <div class="tf4-section-head"><div><small>02 / DERİN ANALİZ</small><h4>Diğer koç içgörüleri</h4></div><span class="tf4-muted-count">Açmak için dokun</span></div>
+        <div class="tf4-insight-stack">${insights.length > 1 ? insights.slice(1).map((item, index) => renderInsight(item, index + 1)).join('') : '<div class="tf4-empty">Şu an başka bir öncelikli sinyal yok. Yeni kayıtlar geldikçe performans, hacim ve devamlılık eğilimleri yeniden değerlendirilir.</div>'}</div>
+      </section>
+
+      <section class="tf4-coach-section tf4-coach-context">
+        <div class="tf4-section-head"><div><small>03 / BAĞLAM</small><h4>Hazır oluş ve veri kalitesi</h4></div><span class="tf4-count-pill">${ready.records.length} kayıt</span></div>
+        ${ready.records.length ? `<div class="tf4-readiness-grid"><div><small>ORT. UYKU</small><b>${ready.sleep == null ? '—' : `${fmt(ready.sleep, 1)} sa`}</b></div><div><small>YORGUNLUK</small><b>${ready.fatigue == null ? '—' : `${fmt(ready.fatigue, 1)}/5`}</b></div><div><small>KAS AĞRISI</small><b>${ready.soreness == null ? '—' : `${fmt(ready.soreness, 1)}/5`}</b></div><div><small>MOTİVASYON</small><b>${ready.motivation == null ? '—' : `${fmt(ready.motivation, 1)}/5`}</b></div></div>` : '<div class="tf4-empty">Son 7 günde hazır oluş kaydı yok. Uyku, yorgunluk ve kas ağrısı bildirimleri değerlendirmeyi bağlama oturtmaya yardımcı olur.</div>'}
+        <div class="tf4-coach-context-note">Hazır oluş verileri öznel kullanıcı bildirimidir; fizyolojik toparlanma, sakatlık riski veya tıbbi durum ölçümü değildir. ${effortCoverage == null ? 'RPE/RIR kaydı eklendikçe yük önerilerinin efor bağlamı güçlenir.' : `Son 28 gündeki set kayıtlarının ${effortCoverage}%'inde RPE veya RIR alanı doldurulmuş.`}</div>
+        <button type="button" class="tf4-readiness-link">Bugünkü hazır oluş kaydını aç <span>↗</span></button>
+      </section>
+
+      <details class="tf4-methodology">
+        <summary><span>Koç nasıl karar veriyor?</span><small>Bilimsel çerçeve ve kaynaklar</small></summary>
+        <div class="tf4-methodology-body">
+          <p><b>Hedefe göre yorumlama:</b> Kas gelişimi, kuvvet ve genel kondisyon aynı reçeteyle ele alınmaz. Haftalık set hacmi, sıklık, efor ve devamlılık birlikte değerlendirilir. Yaklaşık 10 set/hafta bir başlangıç referansıdır; herkes için zorunlu eşik değildir.</p>
+          <p><b>Performans:</b> Tek seanstan kesin sonuç çıkarılmaz. Egzersiz bazında yük, tekrar, tahmini 1RM ve varsa RPE/RIR eğilimi birkaç kayıt boyunca karşılaştırılır.</p>
+          <p><b>Yük yönetimi:</b> Set sayısındaki artış otomatik olarak iyi veya kötü kabul edilmez. Performans, kullanıcı bildirimleri ve önceki dönemle birlikte incelenir.</p>
+          <p><b>Veri sınırlılığı:</b> Egzersiz-kas eşleşmeleri ve set ayrıntıları doğru kaydedilmelidir. Bu ekran antrenman günlüğü üzerinden kural tabanlı değerlendirme yapar; klinik karar, gerçek zamanlı biyometrik ölçüm veya insan antrenör değerlendirmesi değildir.</p>
+          <div class="tf4-source-links"><a href="https://acsm.org/resistance-training-guidelines-update-2026/" target="_blank" rel="noopener noreferrer">ACSM · 2026 direnç antrenmanı güncellemesi ↗</a><a href="https://help.hevyapp.com/hc/en-us/articles/33106320824727-Everything-You-Need-to-Know-About-the-Hevy-App-2026-Features-Guide" target="_blank" rel="noopener noreferrer">Hevy · egzersiz geçmişi, PR, e1RM, RPE ve antrenman raporları ↗</a><a href="https://www.hevyapp.com/features/training-chart/" target="_blank" rel="noopener noreferrer">Hevy · kas dağılımı ve dönemsel antrenman grafikleri ↗</a></div>
+        </div>
+      </details>
     `;
+    const readinessLink = panel.querySelector('.tf4-readiness-link');
+    if (readinessLink) readinessLink.onclick = () => {
+      const target = document.getElementById('trak-v2-save-readiness');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.focus({ preventScroll: true });
+      } else if (typeof showAppToast === 'function') showAppToast('Hazır oluş kaydı biraz aşağıdaki kartta bulunuyor.');
+    };
   }
 
   function addStyles() {
@@ -11256,5 +11375,446 @@ function renderAnalysis(prog, container) {
 })();
 
 </script>
+<style id="trak-v8-professional-design">
+/* v8 · readable controls, coherent light theme, and premium dashboard/coach polish */
+#main input:not([type="checkbox"]):not([type="radio"]),
+#main select,
+#main textarea,
+#workout-mode-screen input:not([type="checkbox"]):not([type="radio"]),
+#workout-mode-screen select,
+#workout-mode-screen textarea {
+  box-sizing:border-box; max-width:100%; min-width:0; color:var(--text); color-scheme:inherit;
+}
+#main .trak-v2-input,#main .tf3-override,#main .coach-pref,
+#main .set-cell-input,#main .ex-note-input,
+#main .auth-input,#main .settings-card input:not([type="checkbox"]),
+#workout-mode-screen .set-cell-input,#workout-mode-screen .ex-note-input {
+  box-sizing:border-box; min-width:0; max-width:100%; border-radius:10px;
+  padding:9px 11px; font-size:12px; line-height:1.35; letter-spacing:normal;
+}
+#main .trak-v2-input,#main .tf3-override {width:100%;}
+#main .set-cell-input,#workout-mode-screen .set-cell-input {width:100%; min-width:42px; padding:5px 3px; text-align:center; font-size:12px; border-radius:8px;}
+#main .ex-note-input,#workout-mode-screen .ex-note-input {width:100%; min-height:42px; padding:10px 12px; font-size:12px; border-radius:11px;}
+#main textarea,#workout-mode-screen textarea {resize:vertical; min-height:72px;}
+#main input::placeholder,#main textarea::placeholder,#workout-mode-screen input::placeholder,#workout-mode-screen textarea::placeholder {color:var(--text-dim);opacity:.78;white-space:normal;}
+.set-details-toolbar{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-2px -2px 10px;padding:7px 2px 9px;background:var(--surface-2);border-bottom:1px solid var(--line);}
+.set-details-toolbar-copy{display:grid;gap:3px;min-width:0;}
+.set-details-toolbar-copy strong{font:800 10px 'IBM Plex Mono',monospace;letter-spacing:.9px;color:var(--text);}
+.set-details-toolbar-copy span{font-size:9px;line-height:1.35;color:var(--text-dim);}
+.set-details-close{flex:none;min-height:34px;padding:0 11px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--text);font:750 10px 'Inter',sans-serif;cursor:pointer;}
+.set-details-close:hover{border-color:var(--accent);color:var(--accent);}
+.set-details-panel{box-sizing:border-box;max-width:100%;}
+.set-detail-head,.set-detail-row{box-sizing:border-box;}
+#workout-mode-screen .set-details-toolbar{margin:-3px -3px 9px;padding:7px 3px 9px;}
+#workout-mode-screen .set-details-close{min-height:34px;font-size:10px;}
+#workout-mode-screen .wm-load-display{grid-template-columns:48px minmax(0,1fr) 48px;gap:9px;}
+#workout-mode-screen .wm-load-display>button{width:48px;height:48px;font-size:25px;}
+#workout-mode-screen .wm-load-value .wnum-input{width:100%;min-width:0;font-size:clamp(38px,5vw,48px);}
+#workout-mode-screen .wm-rest-clock{min-height:62px;}
+#workout-mode-screen .wm-rest-clock .timer-display{font-size:clamp(27px,3vw,34px);letter-spacing:-.7px;}
+#workout-mode-screen .wm-rest-note{font-size:9px;line-height:1.35;}
+
+/* Home: two high-value command cards directly beneath the hero. */
+.tf-home-command-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 2px;}
+.tf-home-command-card{position:relative;isolation:isolate;overflow:hidden;min-width:0;padding:17px 17px 15px;border:1px solid var(--line-strong);border-radius:19px;background:linear-gradient(145deg,var(--accent-soft),transparent 62%),var(--surface);box-shadow:var(--card-shadow);color:var(--text);}
+.tf-home-command-card:after{content:"";position:absolute;z-index:-1;width:130px;height:130px;right:-55px;top:-65px;border-radius:50%;background:radial-gradient(circle,var(--accent-dim),transparent 68%);pointer-events:none;}
+.tf-home-command-card.coach{background:linear-gradient(145deg,var(--sky-dim),transparent 68%),var(--surface);}
+.tf-home-command-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;}
+.tf-home-command-kicker{font:800 8px 'IBM Plex Mono',monospace;letter-spacing:1px;color:var(--accent);}
+.tf-home-command-card.coach .tf-home-command-kicker{color:var(--sky);}
+.tf-home-command-chip{padding:5px 8px;border:1px solid var(--line);border-radius:99px;background:var(--surface-2);font:700 8px 'IBM Plex Mono',monospace;color:var(--text-dim);white-space:nowrap;}
+.tf-home-command-card h3{margin:0 0 5px;color:var(--text);font:800 22px/1.05 'Barlow Condensed',sans-serif;letter-spacing:.25px;}
+.tf-home-command-card p{min-height:34px;margin:0;color:var(--text-dim);font-size:10px;line-height:1.5;overflow-wrap:anywhere;}
+.tf-home-command-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;color:var(--text-dim);font:700 8px 'IBM Plex Mono',monospace;}
+.tf-home-command-meta b{color:var(--text);}
+.tf-home-command-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:39px;margin-top:13px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--text);font:750 10px 'Inter',sans-serif;cursor:pointer;}
+.tf-home-command-card.primary .tf-home-command-btn{background:var(--accent-grad);color:var(--btn-text);border-color:transparent;box-shadow:var(--accent-glow);}
+.tf-home-command-card.coach .tf-home-command-btn{border-color:color-mix(in srgb,var(--sky) 35%,var(--line));}
+.tf-home-command-btn span:last-child{font-size:15px;}
+
+/* Coach cockpit · professional editorial hierarchy with evidence visible. */
+.tf4-coach-hero{position:relative;isolation:isolate;overflow:hidden;padding:21px 21px 17px;border:1px solid var(--line-strong);border-radius:22px;background:radial-gradient(360px circle at 100% 0%,rgba(198,244,50,.14),transparent 66%),linear-gradient(145deg,var(--surface),var(--bg-elev));box-shadow:var(--card-shadow);}
+.tf4-coach-orbit{position:absolute;z-index:-1;width:230px;height:230px;right:-105px;top:-137px;border:1px solid rgba(198,244,50,.16);border-radius:50%;box-shadow:0 0 0 18px rgba(198,244,50,.025),0 0 0 38px rgba(198,244,50,.018);}
+.tf4-coach-brand{display:flex;align-items:center;gap:8px;color:var(--text-dim);font:800 8px 'IBM Plex Mono',monospace;letter-spacing:1px;}
+.tf4-coach-brand b{color:var(--accent);}.tf4-coach-brand i{font-style:normal;opacity:.72;}
+.tf4-coach-brand-mark{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:var(--accent-grad);color:var(--btn-text);font-size:13px;box-shadow:var(--accent-glow);}
+.tf4-coach-hero-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:19px;}
+.tf4-coach-eyebrow,.tf4-section-head>div>small{font:800 8px 'IBM Plex Mono',monospace;letter-spacing:1px;color:var(--accent);}
+.tf4-coach-hero h3{margin:6px 0 0;font:800 clamp(29px,6vw,38px)/.98 'Barlow Condensed',sans-serif;color:var(--text);letter-spacing:.15px;}
+.tf4-coach-hero h3 em{font-style:normal;color:var(--accent);}
+.tf4-coach-status{flex:none;display:inline-flex;align-items:center;gap:6px;max-width:170px;padding:7px 9px;border:1px solid var(--line);border-radius:99px;background:var(--surface-2);color:var(--text-dim);font:750 8px 'Inter',sans-serif;}
+.tf4-coach-status i{width:6px;height:6px;flex:none;border-radius:50%;background:var(--accent);box-shadow:0 0 9px var(--accent);}
+.tf4-coach-status.amber i{background:var(--amber);box-shadow:0 0 9px var(--amber);}
+.tf4-coach-status.blue i{background:var(--sky);box-shadow:0 0 9px var(--sky);}
+.tf4-coach-intro{max-width:610px;margin:11px 0 15px;color:var(--text-dim);font-size:10.5px;line-height:1.55;}
+.tf4-coach-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;}
+.tf4-coach-kpis>div{min-width:0;padding:10px 9px;border:1px solid var(--line);border-radius:11px;background:rgba(0,0,0,.15);}
+.tf4-coach-kpis small{display:block;color:var(--text-dim);font:800 7px 'IBM Plex Mono',monospace;letter-spacing:.55px;line-height:1.3;}
+.tf4-coach-kpis strong{display:block;margin-top:5px;color:var(--accent);font:700 19px 'IBM Plex Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tf4-coach-kpis span{display:block;margin-top:2px;color:var(--text-dim);font-size:8px;line-height:1.3;}
+.tf4-coach-section{margin-top:15px;padding:16px;border:1px solid var(--line);border-radius:17px;background:var(--surface);box-shadow:var(--card-shadow);}
+.tf4-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:12px;}
+.tf4-section-head h4{margin:3px 0 0;color:var(--text);font:800 22px/1 'Barlow Condensed',sans-serif;letter-spacing:.25px;}
+.tf4-count-pill,.tf4-muted-count{flex:none;padding:5px 8px;border:1px solid var(--line);border-radius:99px;background:var(--surface-2);color:var(--text-dim);font:700 8px 'IBM Plex Mono',monospace;}
+.tf4-featured-insight{padding:14px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:14px;background:linear-gradient(135deg,var(--accent-soft),transparent 72%),var(--surface-2);}
+.tf4-featured-insight.amber{border-color:color-mix(in srgb,var(--amber) 35%,var(--line));background:linear-gradient(135deg,var(--amber-dim),transparent 72%),var(--surface-2);}
+.tf4-featured-insight.blue{border-color:color-mix(in srgb,var(--sky) 35%,var(--line));background:linear-gradient(135deg,var(--sky-dim),transparent 72%),var(--surface-2);}
+.tf4-featured-top{display:flex;align-items:center;gap:10px;}
+.tf4-insight-icon{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--surface-3);color:var(--text);font-size:17px;font-weight:800;}
+.tf4-insight-icon.blue{background:var(--sky-dim);color:var(--sky);}.tf4-insight-icon.amber{background:var(--amber-dim);color:var(--amber);}.tf4-insight-icon.green{background:var(--accent-dim);color:var(--accent);}.tf4-insight-icon.violet{background:rgba(167,139,250,.14);color:#a78bfa;}
+.tf4-featured-top>div{min-width:0;}.tf4-featured-top small{display:block;color:var(--text-dim);font:800 8px 'IBM Plex Mono',monospace;letter-spacing:.8px;}
+.tf4-featured-top h5{margin:3px 0 0;color:var(--text);font:800 16px/1.15 'Inter',sans-serif;overflow-wrap:anywhere;}
+.tf4-featured-insight>p{margin:11px 0;color:var(--text);font-size:11px;line-height:1.55;}
+.tf4-coach-action{display:grid;gap:4px;padding:10px 11px;border-left:2px solid var(--accent);border-radius:0 9px 9px 0;background:var(--accent-soft);}
+.tf4-coach-action small{color:var(--accent);font:800 7px 'IBM Plex Mono',monospace;letter-spacing:.8px;}
+.tf4-coach-action span{color:var(--text);font-size:10.5px;line-height:1.5;overflow-wrap:anywhere;}
+.tf4-insight-evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}
+.tf4-insight-evidence span{min-width:0;display:grid;gap:3px;color:var(--text-dim);font-size:9px;line-height:1.4;overflow-wrap:anywhere;}
+.tf4-insight-evidence b{font:800 7px 'IBM Plex Mono',monospace;letter-spacing:.5px;color:var(--text-dim);text-transform:uppercase;}
+.tf4-insight-stack{display:grid;gap:7px;}
+.tf4-insight{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);overflow:hidden;}
+.tf4-insight>summary{list-style:none;display:flex;align-items:center;gap:9px;padding:10px;cursor:pointer;}
+.tf4-insight>summary::-webkit-details-marker{display:none;}
+.tf4-insight-heading{display:grid;gap:3px;flex:1;min-width:0;}
+.tf4-insight-heading small{color:var(--text-dim);font:800 7px 'IBM Plex Mono',monospace;letter-spacing:.7px;}
+.tf4-insight-heading b{color:var(--text);font-size:11px;line-height:1.35;overflow-wrap:anywhere;}
+.tf4-insight-chevron{color:var(--text-dim);font-size:17px;transition:transform .18s ease;}
+.tf4-insight[open] .tf4-insight-chevron{transform:rotate(180deg);}
+.tf4-insight-content{padding:0 11px 11px 51px;}
+.tf4-insight-content>p{margin:0 0 8px;color:var(--text);font-size:10.5px;line-height:1.5;}
+.tf4-insight-content .tf4-coach-action{margin-top:8px;}
+.tf4-insight-content .tf4-insight-evidence{margin-top:8px;}
+.tf4-readiness-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;}
+.tf4-readiness-grid>div{min-width:0;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);}
+.tf4-readiness-grid small{display:block;color:var(--text-dim);font:800 7px 'IBM Plex Mono',monospace;letter-spacing:.4px;}
+.tf4-readiness-grid b{display:block;margin-top:4px;color:var(--accent);font:700 15px 'IBM Plex Mono',monospace;overflow-wrap:anywhere;}
+.tf4-coach-context-note{margin-top:10px;color:var(--text-dim);font-size:9px;line-height:1.5;}
+.tf4-readiness-link{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:38px;margin-top:10px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--text);font:750 9px 'Inter',sans-serif;cursor:pointer;}
+.tf4-readiness-link span{color:var(--accent);font-size:14px;}
+.tf4-empty{padding:14px;border:1px dashed var(--line-strong);border-radius:11px;color:var(--text-dim);font-size:10px;line-height:1.5;}
+.tf4-methodology{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;}
+.tf4-methodology>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;cursor:pointer;color:var(--text);font-size:10px;font-weight:800;}
+.tf4-methodology>summary small{color:var(--text-dim);font-size:8px;font-weight:600;}
+.tf4-methodology-body{padding:0 12px 12px;}
+.tf4-methodology-body p{margin:8px 0;color:var(--text-dim);font-size:9.5px;line-height:1.55;}
+.tf4-methodology-body p b{color:var(--text);}
+.tf4-source-links{display:grid;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);}
+.tf4-source-links a{color:var(--sky);font-size:9px;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;}
+.tf4-source-links a:hover{text-decoration:underline;}
+html.light-theme #workout-mode-screen{background:radial-gradient(900px circle at 50% -22%,rgba(132,204,22,.10),transparent 58%),linear-gradient(145deg,var(--bg),#e9edf3 75%);color:var(--text);}
+html.light-theme #workout-mode-screen .wm-top,html.light-theme #workout-mode-screen .wm-progress-container{background:rgba(242,244,247,.94);}
+html.light-theme #workout-mode-screen .wm-card{background:linear-gradient(145deg,rgba(255,255,255,.8),transparent 42%),var(--surface);box-shadow:0 18px 50px -34px rgba(15,23,42,.25);}
+html.light-theme #workout-mode-screen .wm-control-panel,html.light-theme #workout-mode-screen .wm-load-display,html.light-theme #workout-mode-screen .wm-rest-clock{background:var(--surface-2);border-color:var(--line);}
+html.light-theme #workout-mode-screen .wm-load-display>button,html.light-theme #workout-mode-screen .timer-btn{background:var(--surface);color:var(--text);border-color:var(--line);}
+html.light-theme #workout-mode-screen .set-details-panel{background:var(--surface)!important;color:var(--text);box-shadow:0 16px 40px rgba(15,23,42,.18);}
+html.light-theme #workout-mode-screen .set-details-toolbar{background:var(--surface);}
+html.light-theme #workout-mode-screen .wm-mini-timer{background:linear-gradient(90deg,var(--accent-soft),transparent 55%),var(--surface);}
+html.light-theme #main .tf-home-command-card,html.light-theme #main .tf4-coach-section,html.light-theme #main .tf4-methodology{color:var(--text);}
+html.light-theme #main .tf4-coach-hero{background:radial-gradient(360px circle at 100% 0%,rgba(101,163,13,.10),transparent 66%),linear-gradient(145deg,var(--surface),var(--bg-elev));}
+
+/* Restore a complete Alabaster light theme across the entire v7 Carbon layer. */
+html.light-theme, body.light-theme {
+  color-scheme:light!important;
+  --bg:#f2f4f7!important;
+  --bg-elev:#e9edf3!important;
+  --surface:#ffffff!important;
+  --surface-2:#f4f6f9!important;
+  --surface-3:#e5e9f0!important;
+  --line:rgba(15,23,42,.09)!important;
+  --line-strong:rgba(15,23,42,.18)!important;
+  --text:#0e1116!important;
+  --text-dim:#5d6778!important;
+  --accent:#65a30d!important;
+  --accent-hover:#4d7c0f!important;
+  --accent-grad:linear-gradient(135deg,#84cc16 0%,#4d7c0f 100%)!important;
+  --accent-dim:rgba(101,163,13,.12)!important;
+  --accent-soft:rgba(101,163,13,.06)!important;
+  --accent-glow:0 8px 20px -6px rgba(101,163,13,.24)!important;
+  --btn-text:#ffffff!important;
+  --warn:#e11d48!important;
+  --warn-dim:rgba(225,29,72,.10)!important;
+  --amber:#d97706!important;
+  --amber-dim:rgba(217,119,6,.12)!important;
+  --sky:#0284c7!important;
+  --sky-dim:rgba(2,132,199,.12)!important;
+  --superset-color:#0284c7!important;
+  --status-zero:#dce2ea!important;
+  --status-low:#e11d48!important;
+  --status-ok:#65a30d!important;
+  --status-high:#0284c7!important;
+  --card-shadow:0 8px 24px -10px rgba(15,23,42,.10)!important;
+}
+html.light-theme body, body.light-theme {
+  background-color:var(--bg)!important;
+  background-image:radial-gradient(900px circle at 50% -180px,rgba(132,204,22,.08),transparent 60%),radial-gradient(600px circle at 95% 18%,rgba(14,165,233,.05),transparent 55%)!important;
+  color:var(--text)!important;
+}
+html.light-theme #app-screen>header {
+  background:rgba(242,244,247,.91)!important;
+  border-bottom-color:var(--line)!important;
+  box-shadow:0 10px 28px -24px rgba(15,23,42,.25)!important;
+}
+html.light-theme #app-screen .home-hero,
+html.light-theme #app-screen .tf-home-hero {
+  background-image:linear-gradient(135deg,rgba(132,204,22,.075),transparent 48%),linear-gradient(135deg,var(--surface),var(--bg-elev))!important;
+  border-color:var(--line-strong)!important;
+}
+html.light-theme #app-screen .menu-card:hover,
+html.light-theme #app-screen .program-list-item:hover,
+html.light-theme #app-screen .tf-home-shortcut:hover {
+  background:linear-gradient(120deg,rgba(101,163,13,.055),transparent 65%),var(--surface-2)!important;
+  border-color:rgba(101,163,13,.30)!important;
+}
+html.light-theme #app-screen .tf-home-stat-featured {border-color:rgba(101,163,13,.28)!important;}
+html.light-theme #app-screen .tf-home-shortcut-icon,
+html.light-theme #app-screen .menu-card-icon {background:var(--accent-dim)!important;color:var(--accent)!important;}
+html.light-theme #app-screen input::placeholder,
+html.light-theme #app-screen textarea::placeholder {color:#778294!important;}
+html.light-theme #auth-screen {
+  background:linear-gradient(145deg,rgba(132,204,22,.06),transparent 48%),var(--surface)!important;
+  box-shadow:0 22px 55px -38px rgba(15,23,42,.26)!important;
+}
+html.light-theme #auth-screen .auth-header {background:linear-gradient(135deg,rgba(132,204,22,.07),transparent),var(--surface-2)!important;}
+html.light-theme #workout-mode-screen {
+  background:radial-gradient(900px circle at 50% -22%,rgba(132,204,22,.10),transparent 58%),linear-gradient(145deg,var(--bg),#e9edf3 75%)!important;
+  color:var(--text)!important;
+}
+html.light-theme #workout-mode-screen .wm-top {
+  background:rgba(242,244,247,.94)!important;
+  border-bottom-color:var(--line)!important;
+  box-shadow:0 8px 24px -22px rgba(15,23,42,.22)!important;
+}
+html.light-theme #workout-mode-screen .wm-card {
+  background:linear-gradient(145deg,rgba(255,255,255,.72),transparent 48%),var(--surface)!important;
+  border-color:var(--line-strong)!important;
+  box-shadow:0 20px 48px -34px rgba(15,23,42,.24),var(--card-shadow)!important;
+}
+html.light-theme #workout-mode-screen .wm-control-panel,
+html.light-theme #workout-mode-screen .wm-load-display,
+html.light-theme #workout-mode-screen .wm-rest-clock {background:var(--surface-2)!important;border-color:var(--line)!important;}
+html.light-theme #workout-mode-screen .wm-load-display>button,
+html.light-theme #workout-mode-screen .timer-btn {background:var(--surface)!important;color:var(--text)!important;border-color:var(--line)!important;}
+html.light-theme #workout-mode-screen .wm-card-navigation,
+html.light-theme #workout-mode-screen .wm-progress-container {background:rgba(242,244,247,.96)!important;border-color:var(--line)!important;color:var(--text)!important;}
+html.light-theme #workout-mode-screen .set-details-panel {background:var(--surface)!important;color:var(--text)!important;box-shadow:0 16px 40px rgba(15,23,42,.18)!important;}
+html.light-theme #workout-mode-screen .set-details-toolbar {background:var(--surface)!important;}
+html.light-theme #workout-mode-screen .wm-last-session,
+html.light-theme #workout-mode-screen .wm-history-empty {background:var(--surface-2)!important;color:var(--text)!important;border-color:var(--line)!important;}
+html.light-theme .tf-home-command-card,
+html.light-theme .tf4-coach-section,
+html.light-theme .tf4-methodology {color:var(--text)!important;}
+html.light-theme .tf4-coach-hero {background:radial-gradient(360px circle at 100% 0%,rgba(101,163,13,.10),transparent 66%),linear-gradient(145deg,var(--surface),var(--bg-elev))!important;}
+html.light-theme .tf4-coach-kpis>div {background:rgba(15,23,42,.025)!important;}
+html.light-theme .tf4-featured-insight,
+html.light-theme .tf4-insight,
+html.light-theme .tf4-readiness-grid>div {background-color:var(--surface-2)!important;}
+html.light-theme .tf4-coach-action {background:var(--accent-soft)!important;}
+html.light-theme .tf4-methodology {background:var(--surface)!important;}
+html.light-theme[data-accent="ember"], body.light-theme[data-accent="ember"] {
+  --accent:#ea580c!important;--accent-hover:#c2410c!important;
+  --accent-grad:linear-gradient(135deg,#f97316 0%,#c2410c 100%)!important;
+  --accent-dim:rgba(234,88,12,.11)!important;--accent-soft:rgba(234,88,12,.05)!important;
+  --accent-glow:0 8px 20px -6px rgba(234,88,12,.22)!important;--status-ok:#16a34a!important;
+}
+html.light-theme[data-accent="glacier"], body.light-theme[data-accent="glacier"] {
+  --accent:#0d9488!important;--accent-hover:#0f766e!important;
+  --accent-grad:linear-gradient(135deg,#14b8a6 0%,#0284c7 100%)!important;
+  --accent-dim:rgba(13,148,136,.11)!important;--accent-soft:rgba(13,148,136,.05)!important;
+  --accent-glow:0 8px 20px -6px rgba(13,148,136,.22)!important;--status-ok:#0d9488!important;
+}
+#main .trak-v2-input,#main .coach-pref,#main .tf3-override,
+#main .auth-input,#main .ex-note-input,#main .set-cell-input,
+#workout-mode-screen .ex-note-input,#workout-mode-screen .set-cell-input {
+  letter-spacing:normal;overflow-wrap:normal;word-break:normal;
+}
+#main .trak-v2-input,#main .coach-pref,#main .tf3-override,#main .auth-input {
+  min-height:39px;padding:10px 12px;font-size:13px;line-height:1.35;
+}
+/* Give the load value visual priority while keeping the recovery clock secondary. */
+#workout-mode-screen .wm-load-display {
+  grid-template-columns:48px minmax(0,1fr) 48px!important;
+  min-height:70px!important;
+}
+#workout-mode-screen .wm-load-value .wnum-input {
+  width:min(100%,132px)!important;
+  font-size:clamp(34px,10vw,48px)!important;
+}
+#workout-mode-screen .wm-rest-clock {min-height:54px!important;}
+#workout-mode-screen .wm-rest-clock .timer-display {
+  font-size:clamp(24px,7vw,31px)!important;
+}
+@media(max-width:390px){
+  #workout-mode-screen .wm-load-display {grid-template-columns:40px minmax(0,1fr) 40px!important;min-height:64px!important;}
+  #workout-mode-screen .wm-load-display>button {width:40px!important;height:40px!important;}
+  #workout-mode-screen .wm-load-value .wnum-input {font-size:clamp(34px,10vw,40px)!important;}
+  #workout-mode-screen .wm-rest-clock {min-height:50px!important;}
+  #workout-mode-screen .wm-rest-clock .timer-display {font-size:clamp(24px,7vw,27px)!important;}
+}
+@media(min-width:820px){.tf-home-command-grid{grid-column:1/-1;}}
+@media(max-width:600px){
+  .tf-home-command-grid{grid-template-columns:1fr;gap:9px;}
+  .tf-home-command-card{padding:14px;border-radius:16px;}
+  .tf-home-command-card p{min-height:0;}
+  .tf-home-command-btn{min-height:37px;margin-top:10px;}
+  .tf4-coach-hero{padding:16px 14px 14px;border-radius:18px;}
+  .tf4-coach-hero-row{flex-direction:column;gap:9px;margin-top:14px;}
+  .tf4-coach-hero h3{font-size:31px;}
+  .tf4-coach-status{max-width:none;}
+  .tf4-coach-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .tf4-coach-kpis>div{padding:10px;}
+  .tf4-coach-section{padding:12px;border-radius:14px;}
+  .tf4-insight-evidence{grid-template-columns:1fr;}
+  .tf4-insight-content{padding-left:11px;}
+  .tf4-readiness-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .tf4-methodology>summary{align-items:flex-start;flex-direction:column;gap:4px;}
+}
+@media(max-width:390px){
+  .set-details-toolbar-copy span{font-size:8px;}
+  .set-details-close{min-height:32px;padding:0 8px;font-size:9px;}
+  #workout-mode-screen .wm-load-display{grid-template-columns:36px minmax(0,1fr) 36px;gap:6px;padding:7px;}
+  #workout-mode-screen .wm-load-display>button{width:36px;height:38px;font-size:22px;}
+  #workout-mode-screen .wm-load-value .wnum-input{font-size:34px;}
+  #workout-mode-screen .wm-rest-clock{min-height:54px;padding:5px;}
+  #workout-mode-screen .wm-rest-clock .timer-display{font-size:26px;}
+}
+@media(max-width:350px){#workout-mode-screen .wm-controls-grid{grid-template-columns:1fr!important;}}
+</style>
+<script id="trak-v8-professional-behavior">
+(function(){
+  'use strict';
+  const svgSun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>';
+  const svgMoon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5 8.8 8.8 0 1 0 20.5 14.2Z"></path></svg>';
+  function syncThemeControl(){
+    const light = document.body.classList.contains('light-theme');
+    const button = document.getElementById('theme-toggle-btn');
+    if(button){
+      button.innerHTML = light ? svgMoon : svgSun;
+      button.title = light ? 'Koyu temaya geç' : 'Açık temaya geç';
+      button.setAttribute('aria-label', button.title);
+      button.setAttribute('aria-pressed', String(light));
+    }
+    const setting = document.getElementById('st-light');
+    if(setting) setting.checked = light;
+  }
+  const oldToggle = window.toggleTheme;
+  if(typeof oldToggle === 'function' && !oldToggle.__trakV8Wrapped){
+    const wrapped = function(){
+      const result = oldToggle.apply(this, arguments);
+      syncThemeControl();
+      return result;
+    };
+    wrapped.__trakV8Wrapped = true;
+    window.toggleTheme = wrapped;
+  }
+  syncThemeControl();
+  const themeObserver = new MutationObserver(syncThemeControl);
+  themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  themeObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
+
+  function safeName(){
+    try{
+      const raw = (typeof currentUsername !== 'undefined' && currentUsername) ||
+        (typeof currentUser !== 'undefined' && currentUser?.user_metadata?.full_name) ||
+        (typeof currentUser !== 'undefined' && currentUser?.email?.split('@')[0]) || 'SPORCU';
+      return String(raw).trim().split(/\s+/)[0].toLocaleUpperCase('tr-TR');
+    }catch(_){return 'SPORCU';}
+  }
+  function getScheduledWorkout(){
+    try{
+      const schedule = cloudData?.session_state?.__meta_weekly_schedule;
+      const programs = typeof getProgramList === 'function' ? getProgramList() : (cloudData?.saved_programs || []);
+      if(!Array.isArray(schedule) || !schedule.length) return null;
+      const today = (new Date().getDay()+6)%7;
+      for(let offset=0; offset<7; offset++){
+        const weekday = (today+offset)%7;
+        const item = schedule.find(x=>Number(x.weekday)===weekday);
+        if(!item) continue;
+        const program = programs.find(p=>String(p.id)===String(item.programId));
+        const day = program?.days?.find(d=>String(d.id)===String(item.dayId));
+        if(program && day) return {program,day,offset,weekday};
+      }
+    }catch(_){ }
+    return null;
+  }
+  function enhanceHome(){
+    const main=document.getElementById('main');
+    const dashboard=main?.querySelector('.tf-home-dashboard');
+    if(!dashboard || dashboard.querySelector('.tf-home-command-grid')) return;
+    const kicker=dashboard.querySelector('.tf-home-kicker');
+    if(kicker) kicker.textContent=kicker.textContent.replace(/HAKTANER|SPORCU/i,safeName());
+    const scheduled=getScheduledWorkout();
+    const insights=window.TrakFitnessAnalyticsV3?.getCoachInsights?.() || [];
+    const insight=insights[0] || null;
+    const command=document.createElement('section');
+    command.className='tf-home-command-grid';
+    let workoutTitle='Sıradaki seansını planla';
+    let workoutText='Haftalık takvimine kayıtlı program günlerini ata; antrenmanına tek dokunuşla başla.';
+    let workoutMeta='HAFTALIK PLAN';
+    let workoutButton='Planını oluştur';
+    if(scheduled){
+      const dayName=scheduled.day.name || scheduled.day.title || `Gün ${scheduled.weekday+1}`;
+      workoutTitle=dayName;
+      workoutText=scheduled.offset===0 ? `${scheduled.program.name} · Bugünkü planın hazır. Hareketlerini sırayla tamamla.` : `${scheduled.program.name} · Sıradaki planlı seansın ${scheduled.offset} gün sonra.`;
+      workoutMeta=scheduled.offset===0 ? 'BUGÜNÜN ANTRENMANI' : 'SIRADAKİ ANTRENMAN';
+      workoutButton=scheduled.offset===0 ? 'Antrenmanı başlat' : 'Programı görüntüle';
+    }
+    command.innerHTML=`
+      <article class="tf-home-command-card primary">
+        <div class="tf-home-command-top"><span class="tf-home-command-kicker">${workoutMeta}</span><span class="tf-home-command-chip">${scheduled ? `${scheduled.day.exercises?.length || 0} hareket` : 'KİŞİSEL PLAN'}</span></div>
+        <h3>${workoutTitle.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</h3>
+        <p>${workoutText.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</p>
+        <div class="tf-home-command-meta"><span><b>${scheduled ? (scheduled.program.name||'Program') : 'Planlama'}</b></span></div>
+        <button type="button" class="tf-home-command-btn" data-home-v8-workout><span>${workoutButton}</span><span>↗</span></button>
+      </article>
+      <article class="tf-home-command-card coach">
+        <div class="tf-home-command-top"><span class="tf-home-command-kicker">TRAK INTELLIGENCE</span><span class="tf-home-command-chip">KOÇ NOTU</span></div>
+        <h3>${insight ? 'Koçun bugünkü odağı' : 'Gelişimini keşfet'}</h3>
+        <p>${insight ? String(insight.title || insight.why || 'Yeni içgörü hazır.').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])).slice(0,150) : 'Kas dağılımı, performans eğilimleri ve antrenman devamlılığı tek yerde.'}</p>
+        <div class="tf-home-command-meta"><span><b>${insight ? (insight.kind||'analiz').toLocaleUpperCase('tr-TR') : 'KİŞİSEL ANALİZ'}</b></span></div>
+        <button type="button" class="tf-home-command-btn" data-home-v8-coach><span>Koç değerlendirmesini aç</span><span>↗</span></button>
+      </article>`;
+    const hero=dashboard.querySelector('.tf-home-hero');
+    if(hero) hero.insertAdjacentElement('afterend',command); else dashboard.prepend(command);
+    command.querySelector('[data-home-v8-workout]').onclick=()=>{
+      if(scheduled && scheduled.offset===0 && typeof openWorkoutMode==='function') openWorkoutMode(scheduled.day);
+      else if(scheduled && typeof openSpecificProgram==='function') openSpecificProgram(scheduled.program.id);
+      else if(typeof openCoachingMenu==='function') openCoachingMenu();
+      else if(typeof renderView==='function'){currentDay=1;renderView();}
+    };
+    command.querySelector('[data-home-v8-coach]').onclick=()=>{if(typeof openCoachingMenu==='function')openCoachingMenu();};
+  }
+
+  function enhanceCoach(){
+    const main=document.getElementById('main');
+    const panel=main?.querySelector('#tf3-coach-panel');
+    if(!panel || panel.dataset.trakV8Enhanced==='1') return;
+    panel.dataset.trakV8Enhanced='1';
+    // New renderer is called by the v3 analytics module; this marker confirms the final card set.
+  }
+  function queueCoachEnhance(){
+    requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(enhanceCoach)));
+  }
+  const oldHome=window.renderHomeMenu;
+  if(typeof oldHome==='function' && !oldHome.__trakV8Wrapped){
+    const wrapped=function(){const result=oldHome.apply(this,arguments);requestAnimationFrame(enhanceHome);return result;};
+    wrapped.__trakV8Wrapped=true;window.renderHomeMenu=wrapped;
+  }
+  const oldCoach=window.renderCoachingSection;
+  if(typeof oldCoach==='function' && !oldCoach.__trakV8Wrapped){
+    const wrapped=function(){const result=oldCoach.apply(this,arguments);queueCoachEnhance();return result;};
+    wrapped.__trakV8Wrapped=true;window.renderCoachingSection=wrapped;
+  }
+  // Existing menu transitions can call renderView directly; observe the actual mounted pages too.
+  const main=document.getElementById('main');
+  if(main){
+    const observer=new MutationObserver(()=>{
+      if(main.querySelector('.tf-home-dashboard')) requestAnimationFrame(enhanceHome);
+      if(main.querySelector('#tf3-coach-panel')) queueCoachEnhance();
+    });
+    observer.observe(main,{childList:true,subtree:true});
+  }
+})();
+</script>
+
 </body>
 </html>

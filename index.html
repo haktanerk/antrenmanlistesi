@@ -3068,7 +3068,7 @@ function parseRepsNumber(repsStr) {
 }
 
 function normalizeExerciseName(name) {
-  return String(name || '').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  return String(name || '').toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
 }
 
 function getExerciseHistoryStats(exName) {
@@ -3095,7 +3095,8 @@ function getExerciseHistoryStats(exName) {
 
     if (Array.isArray(match.setDetails) && match.setDetails.length > 0) {
       const working = match.setDetails.filter(sd => sd.type !== 'W');
-      const useSets = working.length > 0 ? working : match.setDetails;
+      if (!working.length) continue;
+      const useSets = working;
       let repSum = 0;
       useSets.forEach(sd => {
         const sw = parseFloat(sd.w) || 0;
@@ -3400,6 +3401,63 @@ function getEquipmentAlternative(exercise, muscleKey, equipment) {
   return candidates[0] || null;
 }
 
+function getExerciseRepRange(exercise) {
+  const text = String(exercise.reps || exercise.sr || '');
+  const range = text.match(/(?:\d+\s*[x×]\s*)?(\d+)\s*[-–]\s*(\d+)/i);
+  if (range) return { min: parseInt(range[1], 10), max: parseInt(range[2], 10) };
+  const single = text.match(/(?:\d+\s*[x×]\s*)?(\d+)/i);
+  const reps = single ? parseInt(single[1], 10) : 0;
+  return { min: reps, max: reps };
+}
+
+function getWorkingSetDetails(point) {
+  return (point?.setDetails || []).filter(set => set.type !== 'W' && (parseFloat(set.w) || 0) > 0 && (parseFloat(set.r) || 0) > 0);
+}
+
+function getExerciseCoachingSignal(exercise, stats) {
+  const repRange = getExerciseRepRange(exercise);
+  const plannedSets = parseSetsTotal(exercise.sr || exercise.sets);
+  const recent = stats.series.slice(-4);
+  const evaluateSession = point => {
+    const sets = getWorkingSetDetails(point);
+    if (sets.length < plannedSets || !repRange.max) return { point, sets, success: false, enoughData: false, effortKnown: false, highEffort: false };
+    const plannedSetsOnly = sets.slice(0, plannedSets);
+    const atRangeTop = plannedSetsOnly.every(set => (parseFloat(set.r) || 0) >= repRange.max);
+    const success = plannedSetsOnly.every(set => (parseFloat(set.r) || 0) >= repRange.max + 1);
+    const effortKnown = point.rpe !== null || point.rir !== null;
+    const highEffort = (point.rpe !== null && point.rpe >= 9) || (point.rir !== null && point.rir <= 1);
+    const effortAllowsIncrease = !highEffort;
+    return { point, sets: plannedSetsOnly, success, atRangeTop, enoughData: true, effortKnown, highEffort, effortAllowsIncrease };
+  };
+  const sessions = recent.slice(-2).map(evaluateSession);
+  const last = sessions[sessions.length - 1] || null;
+  if (!last || !last.enoughData || !last.point.weight) return { kind: 'insufficient', repRange, plannedSets, sessions, recent };
+
+  const reliableProgression = sessions.length === 2 &&
+    sessions.every(session => session.enoughData && session.success && session.effortAllowsIncrease);
+  const recentFailure = last.sets.some(set => (parseFloat(set.r) || 0) < repRange.min);
+  const highEffortPattern = sessions.length === 2 && sessions.every(session => session.enoughData && session.highEffort);
+  if (recentFailure && highEffortPattern) return { kind: 'reduce', repRange, plannedSets, sessions, recent };
+  if (reliableProgression) return { kind: 'increase', repRange, plannedSets, sessions, recent };
+  if (last.atRangeTop) return { kind: 'hold', repRange, plannedSets, sessions, recent };
+
+  const recentFour = recent.slice(-4);
+  const validRecent = recentFour.filter(point => point.est1RM > 0);
+  if (validRecent.length === 4 && Date.now() - validRecent[0].date.getTime() <= 56 * 86400000) {
+    const firstAvg = (validRecent[0].est1RM + validRecent[1].est1RM) / 2;
+    const lastAvg = (validRecent[2].est1RM + validRecent[3].est1RM) / 2;
+    if (firstAvg > 0 && lastAvg / firstAvg <= 1.02 && !highEffortPattern) {
+      return { kind: 'plateau', repRange, plannedSets, sessions, recent };
+    }
+  }
+  return { kind: 'observe', repRange, plannedSets, sessions, recent };
+}
+
+function getSuggestedLoadIncrement(weight) {
+  const percentageStep = Math.round(weight * 0.025 * 2) / 2;
+  return Math.round(Math.max(0.5, percentageStep) * 10) / 10;
+}
+
 function buildCoachRecommendations(preferences) {
   const actions = getCoachActions();
   const now = Date.now();
@@ -3412,48 +3470,52 @@ function buildCoachRecommendations(preferences) {
         const exerciseKey = normalizeExerciseName(exercise.name);
         const idBase = `${program.id}_${day.id}_${exerciseIndex}_${exerciseKey}`;
         const last = stats.last;
-        let progressionSuggested = false;
-        if (last && last.setDetails.length) {
-          const workingSets = last.setDetails.filter(set => set.type !== 'W');
-          const goalTop = parseInt((String(exercise.reps || exercise.sr || '').match(/(?:\d+\s*x\s*)?\d+\s*[-–]\s*(\d+)/) || [])[1], 10) || 0;
-          const plannedSets = parseSetsTotal(exercise.sr || exercise.sets);
-          const rpeLimit = preferences.goal === 'strength' ? 8 : preferences.goal === 'hypertrophy' ? 8.5 : 9;
-          const effortOkay = (!last.rpe || last.rpe <= rpeLimit) && !(last.rir !== null && last.rir <= 1);
-          const completedTarget = goalTop > 0 && workingSets.length >= plannedSets &&
-            workingSets.slice(0, plannedSets).every(set => (parseFloat(set.r) || 0) >= goalTop);
-          if (completedTarget && effortOkay && last.weight > 0) {
-            progressionSuggested = true;
-            const increment = 2.5;
-            recommendations.push({
-              id: `${idBase}_progress`,
-              title: `${exercise.name}: küçük yük artışı`,
-              detail: `Son seansta ${plannedSets} çalışma setinin tamamında ${goalTop}+ tekrar yaptın${last.rpe ? ` (ort. RPE ${last.rpe})` : ''}. Sonraki seansta +${increment} kg deneyebilirsin.`,
-              evidence: `Son kayıt: ${last.dateLabel} · ${workingSets.length} çalışma seti`,
-              kind: 'progress',
-              applyLabel: `+${increment} kg uygula`,
-              apply: () => setWeight(day.id, exerciseIndex, exercise, Math.round((last.weight + increment) * 10) / 10)
-            });
-          }
-        }
-
-        const recentSessions = stats.series.slice(-4);
-        const plateau = recentSessions.length >= 4 &&
-          Math.max(...recentSessions.map(point => point.est1RM)) <= Math.min(...recentSessions.map(point => point.est1RM)) * 1.01;
-        const highEffort = stats.series.slice(-2).length === 2 && stats.series.slice(-2).every(point =>
-        point.rpe >= 9 || (point.rir !== null && point.rir <= 1)
-        );
-        if ((plateau || highEffort) && !progressionSuggested && last && last.weight > 0) {
-          const deloadWeight = Math.round(last.weight * 0.7 * 2) / 2;
+        const signal = getExerciseCoachingSignal(exercise, stats);
+        const workingSets = getWorkingSetDetails(last);
+        if (signal.kind === 'increase') {
+          const increment = getSuggestedLoadIncrement(last.weight);
+          const priorSession = signal.sessions[0].point;
+          const effortSummary = last.rpe !== null ? `, son seans ort. RPE ${last.rpe}` : last.rir !== null ? `, son seans ort. RIR ${last.rir}` : ', efor kaydı yok';
           recommendations.push({
-            id: `${idBase}_deload`,
-            title: `${exercise.name}: yükü ve toparlanmayı gözden geçir`,
-            detail: plateau
-              ? 'Son 4 seansta tahmini 1RM belirgin artmamış. Uyku, teknik ve toparlanmayı kontrol et; istersen bir hafta yaklaşık %70 yükle çalış.'
-              : 'Son 2 kayıtta efor çok yüksekti (RPE 9+ veya RIR 1 ve altı). Toparlanma durumunu değerlendir; gerekirse bir hafta yaklaşık %70 yükle çalış.',
-            evidence: `Son seans: ${last.dateLabel} · tahmini 1RM ${last.est1RM} kg${last.rpe ? ` · RPE ${last.rpe}` : ''}${last.rir !== null ? ` · RIR ${last.rir}` : ''}`,
+            id: `${idBase}_progress`,
+            title: `${exercise.name}: yük artışını değerlendirebilirsin`,
+            detail: `İki ardışık seansta ${signal.plannedSets} çalışma setinin tamamında hedef üstüne en az 1 tekrar çıktı${effortSummary}. ACSM'nin önerdiği 2–10% aralığının temkinli alt ucunda, yaklaşık +${increment} kg deneyebilirsin; form bozulursa önceki yüke dön.`,
+            evidence: `${priorSession.dateLabel} ve ${last.dateLabel} · ${workingSets.length} çalışma seti · tahmini 1RM ${last.est1RM} kg`,
+            confidence: signal.sessions.every(session => session.effortKnown) ? 'Yüksek güven' : 'Orta güven · RPE/RIR kaydı eksik',
+            kind: 'progress',
+            applyLabel: `+${increment} kg uygula`,
+            apply: () => setWeight(day.id, exerciseIndex, exercise, Math.round((last.weight + increment) * 10) / 10)
+          });
+        } else if (signal.kind === 'reduce') {
+          const reducedWeight = Math.round(last.weight * 0.95 * 2) / 2;
+          recommendations.push({
+            id: `${idBase}_reduce`,
+            title: `${exercise.name}: yükü biraz azaltıp toparlanmayı değerlendir`,
+            detail: `Son iki kayıtta efor yüksekken tekrar hedefinin altına düşmüşsün. Bir sonraki seansta yaklaşık %5 daha hafif çalışmayı düşünebilirsin; bu tek başına deload gerektiği anlamına gelmez.`,
+            evidence: `Son kayıt: ${last.dateLabel} · ${workingSets.length} çalışma seti · ort. RPE ${last.rpe ?? '—'} / RIR ${last.rir ?? '—'}`,
+            confidence: 'Orta güven · yalnızca kayıtlı set verisi',
             kind: 'deload',
-            applyLabel: `%70 · ${deloadWeight} kg uygula`,
-            apply: () => setWeight(day.id, exerciseIndex, exercise, deloadWeight)
+            applyLabel: `%5 azalt · ${reducedWeight} kg`,
+            apply: () => setWeight(day.id, exerciseIndex, exercise, reducedWeight)
+          });
+        } else if (signal.kind === 'plateau') {
+          const plateauSessions = signal.recent.slice(-4);
+          recommendations.push({
+            id: `${idBase}_plateau`,
+            title: `${exercise.name}: ilerleme yavaşlamış olabilir`,
+            detail: 'Son 4 seansta tahmini 1RM eğilimi çok az değişmiş. Önce set/tekrar kayıtlarının tutarlı olduğunu, dinlenme ve tekniği kontrol et; bu veri tek başına deload kararı vermek için yeterli değil.',
+            evidence: `${plateauSessions[0].dateLabel}–${last.dateLabel} · tahmini 1RM ${plateauSessions[0].est1RM} → ${last.est1RM} kg`,
+            confidence: 'Düşük güven · 1RM tahmini ve dört kayıtla sınırlı',
+            kind: 'deload',
+          });
+        } else if (signal.kind === 'hold') {
+          recommendations.push({
+            id: `${idBase}_hold`,
+            title: `${exercise.name}: aynı yükle bir seans daha`,
+            detail: `Son seansta hedef tekrar bandının üst sınırına ulaştın; yük artışı öncesi iki ardışık seansta her çalışma setinde en az 1 tekrar fazlasını görmeyi bekliyoruz. Şimdilik ${last.weight} kg ile devam edebilirsin.`,
+            evidence: `${last.dateLabel} · ${workingSets.length}/${signal.plannedSets} hedef çalışma seti`,
+            confidence: 'Orta güven · bir başarılı seans',
+            kind: 'hold'
           });
         }
 
@@ -3530,7 +3592,7 @@ function buildCoachRecommendations(preferences) {
       const state = actions[item.id];
       return !state?.hidden && !(state?.until && state.until > now);
     })
-    .sort((a, b) => ({ deload: 0, progress: 1, volume: 2, equipment: 3, schedule: 4 }[a.kind] - ({ deload: 0, progress: 1, volume: 2, equipment: 3, schedule: 4 }[b.kind])))
+    .sort((a, b) => ({ deload: 0, progress: 1, hold: 2, volume: 3, equipment: 4, schedule: 5 }[a.kind] - ({ deload: 0, progress: 1, hold: 2, volume: 3, equipment: 4, schedule: 5 }[b.kind])))
     .filter((item, index, list) => {
       if (!['deload', 'progress', 'equipment'].includes(item.kind)) return true;
       const exerciseName = normalizeExerciseName(item.title.split(':')[0]);
@@ -3550,7 +3612,7 @@ function renderCoachingSection() {
   const recovery = getRecentMuscleVolume(3);
   const recoveryMarkup = Object.keys(MUSCLE_LABELS).map(key => {
     const sets = recovery[key] || 0;
-    const state = sets >= 8 ? 'Yorgun' : sets >= 4 ? 'Toparlanıyor' : 'Hazır';
+    const state = sets >= 8 ? 'Yüksek kayıtlı yük' : sets >= 4 ? 'Orta kayıtlı yük' : 'Düşük kayıtlı yük';
     const color = sets >= 8 ? 'var(--warn)' : sets >= 4 ? 'var(--amber)' : 'var(--accent)';
     return `<div class="recovery-line"><span>${MUSCLE_LABELS[key]}</span><b style="color:${color}">${state} · ${sets} set / 72 sa</b></div>`;
   }).join('');
@@ -3590,7 +3652,8 @@ function renderCoachingSection() {
         <select class="coach-pref" data-pref="trainingDays">${Array.from({ length: 7 }, (_, i) => `<option value="${i + 1}" ${preferences.trainingDays === i + 1 ? 'selected' : ''}>${i + 1} gün</option>`).join('')}</select>
       </label>
     </div>
-    <h3 style="margin-top:14px">Kas Toparlanma · 72 Saat</h3>${recoveryMarkup}
+    <h3 style="margin-top:14px">Kaydedilen Set Yükü · 72 Saat</h3>${recoveryMarkup}
+    <div class="feature-muted">Bu gösterge yalnızca kayıtlı çalışma setlerini sayar; gerçek fizyolojik toparlanmayı ölçmez.</div>
     <h3 style="margin-top:14px">Güç Standartları</h3><div class="feature-row">${strength}</div>
     <div class="feature-muted" style="margin-top:6px">Toplam tonaj: ${Math.round(tonnage).toLocaleString('tr-TR')} kg${milestones.length ? ` · Kilometre taşları: ${milestones.join(', ')}` : ' · İlk kilometre taşı: 10t'}</div>
   `;
@@ -3621,6 +3684,7 @@ function renderCoachingSection() {
       <div class="coach-rec-title">${escapeHtml(item.title)}</div>
       <div class="feature-muted">${escapeHtml(item.detail)}</div>
       <div class="coach-rec-evidence">${escapeHtml(item.evidence)}</div>
+      ${item.confidence ? `<div class="feature-muted" style="margin-top:4px">${escapeHtml(item.confidence)}</div>` : ''}
       <div class="feature-row coach-rec-actions">
         ${item.apply ? `<button class="feature-action coach-apply">${escapeHtml(item.applyLabel)}</button>` : ''}
         <button class="feature-action coach-later">Daha sonra</button>
@@ -3646,6 +3710,14 @@ function renderCoachingSection() {
     card.querySelector('.coach-hide').onclick = () => updateAction({ hidden: true });
     coachCards.appendChild(card);
   });
+  coachCards.insertAdjacentHTML('beforeend', `
+    <div class="feature-muted" style="margin-top:10px">
+      Yük artışı dayanağı: ACSM, <i>Progression Models in Resistance Training for Healthy Adults</i> (2009), hedefin 1–2 tekrar üstünü iki ardışık seansta yapınca %2–10 artış önerir.
+      Bu uygulama temkinli alt aralıkta yaklaşık %2,5 kullanır (0,5 kg adımlarına yuvarlanır).
+      <a href="https://pubmed.ncbi.nlm.nih.gov/19204579/" target="_blank" rel="noopener noreferrer">Kaynağı görüntüle</a>.
+      Plato ve yük azaltma uyarıları uygulama içi sezgisel sinyallerdir; deload/sağlık teşhisi değildir.
+    </div>
+  `);
   main.appendChild(coachCards);
   const anatomy = document.createElement('div');
   main.appendChild(anatomy);
@@ -4949,28 +5021,18 @@ function renderDaySection(day, main, isReadOnly) {
     }
 
     const hist = getExerciseHistoryStats(ex.name);
+    const signal = getExerciseCoachingSignal(ex, hist);
     let coachingHtml = '';
-    let canSuggestProgression = false;
-    if (hist.last?.setDetails?.length) {
-      const targetMatch = String(ex.reps || displaySr).match(/\d+\s*[-–]\s*(\d+)/);
-      const targetTop = targetMatch ? parseInt(targetMatch[1], 10) : 0;
-      const working = hist.last.setDetails.filter(s => s.type !== 'W');
-      const progressionSets = parseSetsTotal(ex.sr || ex.sets);
-      const goal = getCoachPreferences().goal;
-      const effortLimit = goal === 'strength' ? 8 : goal === 'hypertrophy' ? 8.5 : 9;
-      canSuggestProgression = hist.last.weight > 0 && targetTop > 0 && working.length >= progressionSets &&
-        working.slice(0, progressionSets).every(s => s.r >= targetTop) &&
-        (!hist.last.rpe || hist.last.rpe <= effortLimit) &&
-        !(hist.last.rir !== null && hist.last.rir <= 1);
+    if (signal.kind === 'increase') {
+      const increment = getSuggestedLoadIncrement(hist.last.weight);
+      coachingHtml = `<div class="feature-muted" style="color:var(--accent);margin:7px 0">↑ İki ardışık seansta hedef tekrarlar tamamlandı. Sonraki seansta yaklaşık +${increment} kg deneyebilirsin.</div>`;
+    } else if (signal.kind === 'hold') {
+      coachingHtml = `<div class="feature-muted" style="color:var(--amber);margin:7px 0">Son seans hedefi karşıladı; yük artırmadan önce aynı kiloda bir seans daha doğrula.</div>`;
+    } else if (signal.kind === 'reduce') {
+      coachingHtml = `<div class="feature-muted" style="color:var(--amber);margin:7px 0">Yüksek eforla hedef tekrarların altına düştün; toparlanmayı değerlendir, gerekirse küçük bir yük azaltımı dene.</div>`;
+    } else if (signal.kind === 'plateau') {
+      coachingHtml = `<div class="feature-muted" style="color:var(--amber);margin:7px 0">Son 4 seansta tahmini 1RM eğilimi yavaş. Kayıtları, tekniği ve dinlenmeyi gözden geçir.</div>`;
     }
-    if (hist.series.length >= 4) {
-      const recentFour = hist.series.slice(-4);
-      const flat = Math.max(...recentFour.map(point => point.est1RM)) <= Math.min(...recentFour.map(point => point.est1RM)) * 1.01;
-      const recentTwo = hist.series.slice(-2);
-      const highEffort = recentTwo.length === 2 && recentTwo.every(point => point.rpe >= 9 || (point.rir !== null && point.rir <= 1));
-      if ((flat || highEffort) && !canSuggestProgression) coachingHtml = `<div class="feature-muted" style="color:var(--amber);margin:7px 0">Koç notu: ${highEffort ? 'Son seanslarda efor yüksekti; toparlanmayı değerlendir, gerekirse deload haftasını düşün.' : 'Son 4 seansta tahmini 1RM değişimi sınırlı; uyku, teknik ve toparlanmayı kontrol et.'}</div>`;
-    }
-    if (canSuggestProgression) coachingHtml = `<div class="feature-muted" style="color:var(--accent);margin:7px 0">↑ Çift ilerleme: sonraki seansta +2.5 kg deneyebilirsin.</div>` + coachingHtml;
     const lastHintHtml = (hist.last
       ? `<div class="last-session-pill" title="Dokunarak son ağırlığı uygula">Son: <b>${fmt(hist.last.weight)} kg</b> · ${hist.last.sets} set · ~${hist.last.repsAvg} tek · 1RM ~${fmt(hist.last.est1RM)} kg</div>`
       : '') + coachingHtml;
@@ -6576,7 +6638,7 @@ function renderAnalysis(prog, container) {
   };
   const getTextColor = (mk) => ((ana_totals[mk] || 0) + (yard_totals[mk] || 0)) <= 0 ? 'var(--text-dim)' : getColor(mk);
   const getStatusLabel = (s) => selectedAnalysisMode === 'recovery'
-    ? (s >= 8 ? 'Yorgun' : s >= 4 ? 'Toparlanıyor' : 'Hazır')
+    ? (s >= 8 ? 'Yüksek kayıtlı yük' : s >= 4 ? 'Orta kayıtlı yük' : 'Düşük kayıtlı yük')
     : s <= 0 ? 'Çalışılmıyor' : (s < 10 ? 'Düşük Hacim' : (s <= 20 ? 'Optimal (10–20)' : 'Yüksek Hacim'));
 
   const makeLabel = (x, y, align, key) => {
@@ -6598,9 +6660,10 @@ function renderAnalysis(prog, container) {
     <div class="feature-row" style="margin-bottom:8px"><button class="feature-action analysis-mode-btn" data-mode="volume">Hacim</button><button class="feature-action analysis-mode-btn" data-mode="recovery">Toparlanma · 72 sa</button></div>
     <div class="volume-legend">
       ${selectedAnalysisMode === 'recovery'
-        ? '<span class="legend-item"><span class="legend-swatch" style="background:var(--status-ok);"></span>Hazır</span><span class="legend-item"><span class="legend-swatch" style="background:var(--amber);"></span>Toparlanıyor</span><span class="legend-item"><span class="legend-swatch" style="background:var(--warn);"></span>Yorgun</span>'
+        ? '<span class="legend-item"><span class="legend-swatch" style="background:var(--status-ok);"></span>Az kayıt</span><span class="legend-item"><span class="legend-swatch" style="background:var(--amber);"></span>Orta kayıt</span><span class="legend-item"><span class="legend-swatch" style="background:var(--warn);"></span>Çok kayıt</span>'
         : '<span class="legend-item"><span class="legend-swatch" style="background:var(--status-zero);"></span>0 Set</span><span class="legend-item"><span class="legend-swatch" style="background:var(--status-low);"></span>&lt;10 Düşük</span><span class="legend-item"><span class="legend-swatch" style="background:var(--status-ok);"></span>10–20 Optimal</span><span class="legend-item"><span class="legend-swatch" style="background:var(--status-high);"></span>&gt;20 Yüksek</span>'}
     </div>
+    ${selectedAnalysisMode === 'recovery' ? '<div class="feature-muted">Renkler son 72 saatteki kayıtlı set sayısını gösterir; fizyolojik toparlanma düzeyi değildir.</div>' : ''}
     <div class="svg-container">
       <div class="svg-box">
         <div class="anatomy-label-title">ÖN ANATOMİ</div>

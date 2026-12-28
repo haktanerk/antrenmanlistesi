@@ -2794,6 +2794,217 @@ html.light-theme #workout-mode-screen .wm-card-navigation {
 }
 
 </style>
+
+<style id="trak-active-responsive-v5-2">
+/* v5.2 — responsive active-workout layout. Preserve all existing controls and handlers. */
+#workout-mode-screen,
+#workout-mode-screen * { box-sizing: border-box; }
+#workout-mode-screen { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+#workout-mode-screen .wm-carousel { min-height: 0; }
+
+/* Compact tablet / large-phone landscape: full-width card, legible two-column controls. */
+@media (max-width: 900px) and (min-width: 601px) {
+  #workout-mode-screen .wm-top {
+    flex: 0 0 auto; min-height: 74px; padding: 10px 18px; gap: 14px;
+  }
+  #workout-mode-screen .wm-brand-mark { width: 40px; height: 40px; font-size: 23px; }
+  #workout-mode-screen .wm-brand-group { gap: 10px; }
+  #workout-mode-screen .wm-brand-kicker { font-size: 8px; letter-spacing: 1px; }
+  #workout-mode-screen .wm-brand-copy strong { max-width: 36vw; font-size: 21px; }
+  #workout-mode-screen .wm-brand-copy small { display: none; }
+  #workout-mode-screen .wm-top-right { gap: 9px; }
+  #workout-mode-screen .wm-global-timer-container { min-width: 104px; padding: 7px 10px; }
+  #workout-mode-screen .wm-global-label { font-size: 8px; }
+  #workout-mode-screen .wm-global-timer { font-size: 20px; }
+  #workout-mode-screen .wm-wake-btn,
+  #workout-mode-screen .wm-end-btn { min-height: 42px; padding: 0 12px; font-size: 10px; }
+  #workout-mode-screen .wm-mini-timer { flex: 0 0 40px; min-height: 40px; padding: 6px 18px; }
+  #workout-mode-screen .wm-mini-timer span { max-width: 55%; font-size: 10px; }
+  #workout-mode-screen .wm-mini-timer strong { font-size: 15px; }
+  #workout-mode-screen .wm-mini-timer button { display: inline-flex; min-width: 40px; height: 28px; align-items: center; justify-content: center; font-size: 10px; }
+  #workout-mode-screen .wm-carousel { flex: 1 1 auto; padding: 12px 16px; overflow: hidden; }
+  #workout-mode-screen .wm-track {
+    position: absolute; top: 0; bottom: 0; left: 16px; right: 16px;
+    height: auto; padding: 10px 0; transform: none !important;
+    display: flex; flex-direction: column; align-items: stretch;
+  }
+  #workout-mode-screen .wm-card {
+    flex: 1 1 auto; width: 100%; max-width: none; height: auto; min-height: 0; max-height: none;
+    padding: 22px 24px 18px; border-radius: 20px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 0;
+  }
+  #workout-mode-screen .wm-prev-btn { margin-bottom: 9px; padding: 7px 10px; font-size: 10px; }
+  #workout-mode-screen .wm-card-overline { margin-bottom: 10px; font-size: 10px; }
+  #workout-mode-screen .wm-card-live { font-size: 9px; }
+  #workout-mode-screen .wm-exercise-heading { gap: 14px; padding-bottom: 14px; }
+  #workout-mode-screen .wm-exercise-kicker { font-size: 10px; margin-bottom: 6px; }
+  #workout-mode-screen .wm-exercise-heading .ex-name { font-size: clamp(32px, 4vw, 40px); }
+  #workout-mode-screen .wm-exercise-meta { gap: 16px; margin-top: 9px; }
+  #workout-mode-screen .wm-exercise-meta span { font-size: 11px; }
+  #workout-mode-screen .wm-exercise-meta small { font-size: 9px; }
+  #workout-mode-screen .wm-exercise-meta b { font-size: 12px; }
+  #workout-mode-screen .wm-demo-btn { padding: 10px 12px; font-size: 10px; }
+  #workout-mode-screen .wm-last-session,
+  #workout-mode-screen .wm-history-empty { min-height: 48px; margin-top: 12px; padding: 9px 12px; gap: 10px; }
+  #workout-mode-screen .wm-last-icon { width: 30px; height: 30px; font-size: 16px; }
+  #workout-mode-screen .wm-last-session small { font-size: 8px; }
+  #workout-mode-screen .wm-last-session b { font-size: 11px; }
+  #workout-mode-screen .wm-last-session em { font-size: 9px; }
+  #workout-mode-screen .wm-controls-grid {
+    flex: 1 0 auto; grid-template-columns: minmax(0, 1.08fr) minmax(260px, .92fr);
+    gap: 14px; margin-top: 15px;
+  }
+  #workout-mode-screen .wm-control-panel { padding: 16px; border-radius: 15px; }
+  #workout-mode-screen .wm-panel-heading { margin-bottom: 12px; }
+  #workout-mode-screen .wm-panel-heading > div > span { font-size: 9px; }
+  #workout-mode-screen .wm-panel-heading strong { font-size: 20px; }
+  #workout-mode-screen .wm-unit-pill,
+  #workout-mode-screen .wm-live-pill { font-size: 8px; padding: 5px 8px; }
+  #workout-mode-screen .wm-load-display { grid-template-columns: 48px minmax(0,1fr) 48px; gap: 8px; padding: 9px; }
+  #workout-mode-screen .wm-load-display > button { width: 48px; height: 48px; font-size: 25px; }
+  #workout-mode-screen .wm-load-value .wnum-input { font-size: clamp(40px, 5vw, 52px); }
+  #workout-mode-screen .wm-load-value > span { font-size: 10px; }
+  #workout-mode-screen .wm-load-hint { display: block; font-size: 10px; }
+  #workout-mode-screen .wm-set-tracker { margin-top: 13px; padding-top: 12px; }
+  #workout-mode-screen .wm-set-tracker-head { margin-bottom: 9px; }
+  #workout-mode-screen .wm-set-tracker-head > div:first-child > span { font-size: 8px; }
+  #workout-mode-screen .wm-set-tracker-head strong { font-size: 12px; }
+  #workout-mode-screen .wm-set-tracker .set-dot { width: 10px !important; height: 10px !important; }
+  #workout-mode-screen .wm-set-tracker .set-btn { min-height: 52px; font-size: 12px; }
+  #workout-mode-screen .wm-set-tracker .set-btn .wm-set-check { width: 22px; height: 22px; font-size: 12px; }
+  #workout-mode-screen .wm-set-tracker .set-reset { height: 30px; font-size: 9px; }
+  #workout-mode-screen .wm-rest-clock { min-height: 118px; margin-bottom: 10px; }
+  #workout-mode-screen .wm-rest-clock .timer-display { font-size: clamp(42px, 5vw, 54px); }
+  #workout-mode-screen .wm-rest-clock > span { font-size: 8px; }
+  #workout-mode-screen .wm-rest-panel .timer-row { grid-template-columns: 42px minmax(78px,1fr) 40px 42px; gap: 6px; }
+  #workout-mode-screen .wm-rest-panel .timer-btn { height: 42px; font-size: 9px; }
+  #workout-mode-screen .wm-rest-panel .timer-btn.start { font-size: 10px; }
+  #workout-mode-screen .wm-rest-note { font-size: 9px; }
+  #workout-mode-screen .wm-card-tools { margin-top: 14px; padding-top: 12px; gap: 12px; }
+  #workout-mode-screen .wm-tools-label { font-size: 9px; }
+  #workout-mode-screen .wm-card-tools .feature-row { gap: 8px; }
+  #workout-mode-screen .wm-card-tools .feature-action { min-height: 39px; padding: 8px 11px; font-size: 10px; }
+  #workout-mode-screen .details-toggle-btn { min-height: 40px; margin-top: 9px; font-size: 10px; }
+  #workout-mode-screen .wm-card-navigation { position: sticky; bottom: 0; z-index: 8; margin-top: auto; padding-top: 12px; background: linear-gradient(180deg,transparent,var(--surface) 28%); }
+  #workout-mode-screen .wm-skip-btn { width: 100%; min-height: 48px; font-size: 11px; }
+  #workout-mode-screen .wm-progress-container { flex: 0 0 auto; padding: 10px 18px 12px; }
+  #workout-mode-screen .wm-progress-heading { margin-bottom: 6px; font-size: 8px; }
+  #workout-mode-screen .wm-progress-heading b { font-size: 10px; }
+  #workout-mode-screen .wm-progress-bar-bg { height: 6px; }
+  #workout-mode-screen .wm-progress-text { font-size: 9px; }
+}
+
+/* Phone portrait: normal page flow, single-column controls, no vertical centering. */
+@media (max-width: 600px) {
+  #workout-mode-screen { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  #workout-mode-screen .wm-top { flex: 0 0 auto; min-height: 64px; padding: 8px 12px; gap: 8px; }
+  #workout-mode-screen .wm-brand-mark { width: 36px; height: 36px; border-radius: 10px; font-size: 21px; }
+  #workout-mode-screen .wm-brand-group { gap: 9px; }
+  #workout-mode-screen .wm-brand-kicker { font-size: 7px; letter-spacing: .8px; }
+  #workout-mode-screen .wm-brand-copy strong { max-width: 30vw; font-size: 18px; }
+  #workout-mode-screen .wm-brand-copy small { display: none; }
+  #workout-mode-screen .wm-top-right { gap: 6px; }
+  #workout-mode-screen .wm-global-timer-container { min-width: 79px; padding: 5px 7px; border-radius: 9px; }
+  #workout-mode-screen .wm-global-label { font-size: 6.5px; }
+  #workout-mode-screen .wm-global-timer { font-size: 17px; }
+  #workout-mode-screen .wm-top-actions { gap: 5px; }
+  #workout-mode-screen .wm-wake-btn { width: 37px; min-height: 38px; padding: 0; font-size: 15px; }
+  #workout-mode-screen .wm-wake-btn span { display: none; }
+  #workout-mode-screen .wm-end-btn { min-height: 38px; padding: 0 9px; font-size: 9px; }
+  #workout-mode-screen .wm-end-btn b { display: none; }
+  #workout-mode-screen .wm-mini-timer { flex: 0 0 38px; min-height: 38px; padding: 5px 12px; gap: 8px; }
+  #workout-mode-screen .wm-mini-timer span { max-width: 56%; font-size: 9px; }
+  #workout-mode-screen .wm-mini-timer strong { font-size: 13px; }
+  #workout-mode-screen .wm-mini-timer button { display: none; }
+  #workout-mode-screen .wm-carousel { flex: 1 1 auto; min-height: 0; display: block; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 10px 12px 14px; }
+  #workout-mode-screen .wm-track { position: relative; top: auto; bottom: auto; left: auto; right: auto; width: 100%; height: auto; display: block; padding: 0; transform: none !important; }
+  #workout-mode-screen .wm-card { display: flex; flex-direction: column; width: 100%; max-width: none; height: auto; min-height: calc(100dvh - 168px); max-height: none; overflow: visible; padding: 18px 16px 14px; border-radius: 19px; }
+  #workout-mode-screen .wm-prev-btn { width: auto; min-height: 34px; margin: 0 0 8px; padding: 7px 10px; font-size: 9px; }
+  #workout-mode-screen .wm-card-overline { margin-bottom: 8px; gap: 8px; font-size: 8px; letter-spacing: .8px; }
+  #workout-mode-screen .wm-card-live { font-size: 8px; }
+  #workout-mode-screen .wm-exercise-heading { align-items: center; gap: 9px; padding-bottom: 12px; }
+  #workout-mode-screen .wm-exercise-title-wrap { flex: 1 1 auto; min-width: 0; }
+  #workout-mode-screen .wm-exercise-kicker { display: block; margin-bottom: 4px; font-size: 8px; }
+  #workout-mode-screen .wm-exercise-heading .ex-name { font-size: clamp(27px, 7vw, 34px); line-height: 1.03; }
+  #workout-mode-screen .wm-exercise-meta { gap: 12px; margin-top: 7px; }
+  #workout-mode-screen .wm-exercise-meta span { gap: 5px; font-size: 10px; }
+  #workout-mode-screen .wm-exercise-meta small { font-size: 7.5px; }
+  #workout-mode-screen .wm-exercise-meta b { font-size: 10.5px; }
+  #workout-mode-screen .wm-demo-btn { min-height: 38px; padding: 8px 9px; font-size: 9px; }
+  #workout-mode-screen .wm-last-session,
+  #workout-mode-screen .wm-history-empty { min-height: 46px; margin: 10px 0 0; padding: 8px 10px; gap: 8px; border-radius: 10px; }
+  #workout-mode-screen .wm-last-icon { width: 28px; height: 28px; font-size: 15px; }
+  #workout-mode-screen .wm-last-session > span:nth-child(2) { display: grid; gap: 3px; min-width: 0; }
+  #workout-mode-screen .wm-last-session small { font-size: 7px; }
+  #workout-mode-screen .wm-last-session b { font-size: 10px; line-height: 1.35; }
+  #workout-mode-screen .wm-last-session em { display: block; margin-left: auto; font-size: 8px; }
+  #workout-mode-screen .wm-history-empty { font-size: 9px; }
+  #workout-mode-screen .wm-controls-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 11px; margin-top: 12px; }
+  #workout-mode-screen .wm-control-panel { min-width: 0; padding: 14px; border-radius: 14px; }
+  #workout-mode-screen .wm-panel-heading { margin-bottom: 10px; gap: 8px; }
+  #workout-mode-screen .wm-panel-heading > div { gap: 3px; }
+  #workout-mode-screen .wm-panel-heading > div > span { font-size: 8px; letter-spacing: .7px; }
+  #workout-mode-screen .wm-panel-heading strong { font-size: 18px; }
+  #workout-mode-screen .wm-unit-pill,
+  #workout-mode-screen .wm-live-pill { padding: 5px 7px; font-size: 7px; }
+  #workout-mode-screen .wm-load-display { grid-template-columns: 48px minmax(0,1fr) 48px; gap: 8px; padding: 8px; border-radius: 11px; }
+  #workout-mode-screen .wm-load-display > button { width: 48px; height: 48px; border-radius: 10px; font-size: 25px; }
+  #workout-mode-screen .wm-load-value { gap: 4px; }
+  #workout-mode-screen .wm-load-value .wnum-input { width: min(100%,160px); font-size: clamp(39px, 11vw, 48px); }
+  #workout-mode-screen .wm-load-value > span { font-size: 9px; }
+  #workout-mode-screen .wm-load-hint { display: block; margin-top: 6px; font-size: 9px; }
+  #workout-mode-screen .wm-set-tracker { margin-top: 12px; padding-top: 11px; }
+  #workout-mode-screen .wm-set-tracker-head { margin-bottom: 8px; }
+  #workout-mode-screen .wm-set-tracker-head > div:first-child > span { font-size: 7px; }
+  #workout-mode-screen .wm-set-tracker-head strong { font-size: 11px; }
+  #workout-mode-screen .wm-set-tracker .dots { gap: 5px; }
+  #workout-mode-screen .wm-set-tracker .set-dot { width: 10px !important; height: 10px !important; }
+  #workout-mode-screen .wm-set-tracker .set-btn { min-height: 52px; border-radius: 10px; font-size: 12px; }
+  #workout-mode-screen .wm-set-tracker .set-btn .wm-set-check { width: 22px; height: 22px; font-size: 12px; }
+  #workout-mode-screen .wm-set-tracker .set-reset { height: 31px; font-size: 9px; }
+  #workout-mode-screen .wm-rest-panel { display: grid; grid-template-columns: minmax(92px,.72fr) minmax(0,1.28fr); align-items: center; gap: 10px; }
+  #workout-mode-screen .wm-rest-panel .wm-panel-heading { grid-column: 1 / -1; margin-bottom: 0; }
+  #workout-mode-screen .wm-rest-clock { min-height: 76px; margin: 0; padding: 7px 5px; border-radius: 10px; }
+  #workout-mode-screen .wm-rest-clock .timer-display { font-size: clamp(25px, 7vw, 34px); letter-spacing: -1px; }
+  #workout-mode-screen .wm-rest-clock > span { margin-top: 5px; font-size: 6.5px; letter-spacing: .5px; text-align: center; }
+  #workout-mode-screen .wm-rest-panel .timer-row { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; }
+  #workout-mode-screen .wm-rest-panel .timer-btn { min-width: 0; height: 42px; padding: 0 3px; border-radius: 8px; font-size: 9px; }
+  #workout-mode-screen .wm-rest-panel .timer-btn.start { font-size: 9px; }
+  #workout-mode-screen .wm-rest-panel .timer-btn.reset { width: auto; }
+  #workout-mode-screen .wm-rest-note { display: none; }
+  #workout-mode-screen .wm-card-tools { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: 12px; padding-top: 10px; }
+  #workout-mode-screen .wm-tools-label { display: block; font-size: 8px; }
+  #workout-mode-screen .wm-card-tools .feature-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; width: 100%; }
+  #workout-mode-screen .wm-card-tools .feature-action { display: inline-flex; min-width: 0; min-height: 42px; align-items: center; justify-content: center; padding: 7px 8px; border-radius: 9px; font-size: 9px; text-align: center; white-space: normal; }
+  #workout-mode-screen .wm-card-tools .feature-action span { font-size: 13px; }
+  #workout-mode-screen .details-toggle-btn { min-height: 42px; margin-top: 9px; padding: 9px 10px; border-radius: 9px; font-size: 9.5px; }
+  #workout-mode-screen .set-details-panel { margin-top: 8px; padding: 9px; }
+  #workout-mode-screen .wm-card-navigation { position: sticky; bottom: 0; z-index: 8; justify-content: stretch; margin: auto -16px -14px; padding: 12px 16px 8px; background: linear-gradient(180deg,rgba(19,22,29,0),var(--surface) 28%); }
+  #workout-mode-screen .wm-skip-btn { width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; border-radius: 10px; font-size: 10px; }
+  #workout-mode-screen .wm-progress-container { flex: 0 0 auto; padding: 8px 12px calc(9px + env(safe-area-inset-bottom,0px)); }
+  #workout-mode-screen .wm-progress-heading { margin-bottom: 5px; font-size: 7.5px; }
+  #workout-mode-screen .wm-progress-heading b { font-size: 9px; }
+  #workout-mode-screen .wm-progress-bar-bg { height: 5px; }
+  #workout-mode-screen .wm-progress-text { margin-top: 4px; font-size: 8px; }
+}
+
+@media (max-width: 370px) {
+  #workout-mode-screen .wm-top { padding-left: 8px; padding-right: 8px; }
+  #workout-mode-screen .wm-brand-copy strong { max-width: 26vw; font-size: 16px; }
+  #workout-mode-screen .wm-global-timer-container { min-width: 72px; }
+  #workout-mode-screen .wm-end-btn { padding: 0 7px; font-size: 8px; }
+  #workout-mode-screen .wm-card { padding-left: 13px; padding-right: 13px; }
+  #workout-mode-screen .wm-card-navigation { margin-left: -13px; margin-right: -13px; padding-left: 13px; padding-right: 13px; }
+  #workout-mode-screen .wm-rest-panel { grid-template-columns: 88px minmax(0,1fr); gap: 8px; }
+  #workout-mode-screen .wm-rest-panel .timer-btn { font-size: 8px; }
+}
+
+/* Light theme follows the same clear contrast and spacing. */
+html.light-theme #workout-mode-screen .wm-card-navigation {
+  background: linear-gradient(180deg,rgba(255,255,255,0),var(--surface) 28%);
+}
+</style>
+
 </head>
 <body>
 
@@ -6309,10 +6520,17 @@ function alignWMTrack() {
   const track = document.getElementById('wm-track');
   const container = document.getElementById('wm-carousel-container');
   const activeCard = document.getElementById('wm-card-' + wmActiveIndex);
-  if (activeCard && track && container) {
-    const shift = (container.offsetHeight / 2) - (activeCard.offsetTop + (activeCard.offsetHeight / 2));
-    track.style.transform = `translate3d(0, ${shift}px, 0)`;
+  if (!activeCard || !track || !container) return;
+
+  // On touch layouts the active card is part of normal document flow.
+  // Centering it vertically created a large empty gap above the card.
+  if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) {
+    track.style.transform = 'none';
+    return;
   }
+
+  const shift = (container.offsetHeight / 2) - (activeCard.offsetTop + (activeCard.offsetHeight / 2));
+  track.style.transform = `translate3d(0, ${shift}px, 0)`;
 }
 
 function renderWMQueue() {

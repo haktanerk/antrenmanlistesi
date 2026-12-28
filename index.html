@@ -2100,6 +2100,24 @@
   .wm-progress-bar-bg { width: 100%; height: 9px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
   .wm-progress-bar-fill { height: 100%; background: var(--accent-grad); width: 0%; transition: width 0.4s ease; }
   .wm-progress-text { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--text); margin-top: 7px; font-family: 'IBM Plex Mono', monospace; }
+  .wm-mini-timer { display: flex; align-items: center; gap: 7px; padding: 6px 12px; color: var(--accent); background: var(--surface-2); border-bottom: 1px solid var(--line); font: 700 11px 'IBM Plex Mono', monospace; }
+  .wm-mini-timer strong { flex: 1; text-align: center; font-size: 15px; }
+  .wm-mini-timer button, .feature-action { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); padding: 6px 9px; font-weight: 700; cursor: pointer; }
+  .feature-card { margin: 12px 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--card-shadow); }
+  .feature-card h3 { margin: 0 0 8px; color: var(--accent); font: 800 17px 'Barlow Condensed', sans-serif; text-transform: uppercase; }
+  .feature-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .feature-card input, .feature-card select { min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--text); font: 12px 'Inter', sans-serif; }
+  .feature-muted { color: var(--text-dim); font-size: 11px; line-height: 1.5; }
+  .activity-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 10px); grid-auto-columns: 10px; gap: 3px; overflow-x: auto; padding: 5px 0; }
+  .activity-cell { width: 10px; height: 10px; border-radius: 2px; background: var(--surface-3); }
+  .activity-cell.level-1 { background: #52750d; } .activity-cell.level-2 { background: #7eaa18; } .activity-cell.level-3 { background: #a4d928; } .activity-cell.level-4 { background: #c6f432; }
+  .recovery-line { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; font-size: 11px; border-bottom: 1px solid var(--line); }
+  .plate-chip { display: inline-block; padding: 4px 7px; margin: 3px; border-radius: 6px; background: #2563eb; color: white; font: 700 11px 'IBM Plex Mono', monospace; }
+  .plate-chip.p25 { background: #dc2626; } .plate-chip.p15 { background: #eab308; color: #111; } .plate-chip.p10 { background: #16a34a; } .plate-chip.p5 { background: #f97316; } .plate-chip.p2 { background: #64748b; }
+  .photo-compare { position: relative; overflow: hidden; max-width: 100%; margin-top: 8px; }
+  .photo-compare img { display: block; width: 100%; max-height: 280px; object-fit: cover; }
+  .photo-compare .photo-before { position: absolute; inset: 0 auto 0 0; width: 50%; overflow: hidden; border-right: 2px solid var(--accent); }
+  .photo-compare .photo-before img { width: 200%; max-width: none; height: 100%; }
 
   /* --- MODALS & TOAST --- */
   .ex-modal {
@@ -2281,15 +2299,22 @@
       <div class="wm-global-timer" id="wm-global-timer">00:00</div>
     </div>
     <div class="wm-top-actions">
+      <button class="icon-elegance-btn" id="wm-wake-lock" onclick="toggleWakeLock()">Ekranı Açık Tut</button>
       <button class="wm-end-btn" id="wm-end-btn" onclick="confirmFinishWorkoutMode()">Bitir & Kaydet</button>
     </div>
   </div>
+  <div class="wm-mini-timer" id="wm-mini-timer"><span>Dinlenme</span><strong>Hazır</strong><button onclick="adjustWMTimer(-15)">−15 sn</button><button onclick="adjustWMTimer(15)">+15 sn</button></div>
   <div class="wm-carousel" id="wm-carousel-container">
     <div class="wm-track" id="wm-track"></div>
   </div>
   <div class="wm-progress-container">
     <div class="wm-progress-bar-bg"><div class="wm-progress-bar-fill" id="wm-progress-fill"></div></div>
     <div class="wm-progress-text" id="wm-progress-text">İlerleme: %0</div>
+    <details class="feature-card" style="margin:10px 0 0;padding:9px">
+      <summary style="cursor:pointer;color:var(--accent);font-weight:700;font-size:12px">+ Kardiyo / Mobilite Ekle</summary>
+      <div class="feature-row"><select id="wm-cardio-type"><option>Eğimli Yürüyüş</option><option>Koşu</option><option>Bisiklet</option><option>Mobilite</option></select><input id="wm-cardio-min" type="number" min="1" placeholder="Dakika"><input id="wm-cardio-incline" type="number" min="0" step="0.5" placeholder="Eğim %"><input id="wm-cardio-speed" type="number" min="0" step="0.1" placeholder="Hız km/sa"><input id="wm-cardio-distance" type="number" min="0" step="0.1" placeholder="Mesafe km"><button class="feature-action" onclick="saveFocusedCardio()">Ekle</button></div>
+      <div class="feature-muted" id="wm-cardio-status"></div>
+    </details>
   </div>
 </div>
 
@@ -2679,10 +2704,12 @@ let selectedChartExercise = null;
 let selectedChartMetric = 'weight'; // 'weight' | '1rm' | 'volume'
 let selectedBodyMetricKey = 'weight';
 let selectedMuscleBreakdown = null;
+let selectedAnalysisMode = 'volume';
 let communityListCache = [];
 let viewingCommunityProgram = null;
 let builderSearchQuery = '';
 let builderShowCustomForm = false;
+let progressPhotoUrls = [];
 
 let hasInitialized = false;
 let isRecoveryMode = window.location.hash.includes('type=recovery') || window.location.search.includes('type=recovery');
@@ -2781,7 +2808,69 @@ let wmGlobalTimerInterval = null;
 let wmGlobalStartTime = 0;
 let wmCurrentDayObj = null;
 let wmSessionNote = '';
+let wmSessionCardio = null;
 let currentImgQuery = '';
+let wakeLockSentinel = null;
+
+async function toggleWakeLock() {
+  const button = document.getElementById('wm-wake-lock');
+  if (wakeLockSentinel) {
+    await wakeLockSentinel.release();
+    wakeLockSentinel = null;
+    button.textContent = 'Ekranı Açık Tut';
+    return;
+  }
+  if (!navigator.wakeLock?.request) {
+    showAppToast('Ekran kilidi bu tarayıcıda desteklenmiyor.');
+    return;
+  }
+  try {
+    wakeLockSentinel = await navigator.wakeLock.request('screen');
+    button.textContent = 'Ekran Kilidi Açık ✓';
+    wakeLockSentinel.addEventListener('release', () => {
+      wakeLockSentinel = null;
+      if (button.isConnected) button.textContent = 'Ekranı Açık Tut';
+    }, { once: true });
+  } catch (e) {
+    showAppToast(`Ekran kilidi açılamadı: ${e.message || 'izin verilmedi'}`);
+  }
+}
+
+function adjustWMTimer(delta) {
+  const ex = wmState.find(item => item.timerRunning) || wmState[wmActiveIndex];
+  if (!ex) return;
+  ex.timeLeft = Math.max(0, ex.timeLeft + delta);
+  if (ex.timerRunning) ex.targetEndTime = Date.now() + ex.timeLeft * 1000;
+  const cardIndex = wmState.indexOf(ex);
+  const card = document.getElementById(`wm-card-${cardIndex}`);
+  const display = card?.querySelector('.timer-display');
+  if (display) display.textContent = fmtTime(ex.timeLeft);
+  updateWMMiniTimer();
+  saveActiveWorkoutState();
+}
+
+function updateWMMiniTimer() {
+  const active = wmState.find(item => item.timerRunning) || wmState[wmActiveIndex];
+  const mini = document.querySelector('#wm-mini-timer strong');
+  const label = document.querySelector('#wm-mini-timer span');
+  if (!active || !mini) return;
+  mini.textContent = active.timerRunning ? fmtTime(active.timeLeft) : 'Hazır';
+  if (label) label.textContent = active.name;
+}
+
+function saveFocusedCardio() {
+  const minutes = parseInt(document.getElementById('wm-cardio-min').value, 10);
+  if (!minutes || minutes < 1) { showAppToast('Kardiyo süresini dakika olarak girin.'); return; }
+  wmSessionCardio = {
+    type: document.getElementById('wm-cardio-type').value,
+    minutes,
+    incline: parseFloat(document.getElementById('wm-cardio-incline').value) || 0,
+    speed: parseFloat(document.getElementById('wm-cardio-speed').value) || 0,
+    distance: parseFloat(document.getElementById('wm-cardio-distance').value) || 0
+  };
+  document.getElementById('wm-cardio-status').textContent = `${wmSessionCardio.type} · ${minutes} dk · ${wmSessionCardio.distance} km`;
+  saveActiveWorkoutState();
+}
 
 let resizeTimeout;
 window.addEventListener('resize', () => {
@@ -2805,7 +2894,8 @@ function saveActiveWorkoutState() {
       activeIndex: wmActiveIndex,
       state: wmState.map(s => ({ ...s, timerInterval: null })),
       startTime: wmGlobalStartTime,
-      sessionNote: wmSessionNote
+      sessionNote: wmSessionNote,
+      cardio: wmSessionCardio
     };
     safeSetStorage('local', 'activeWorkout_' + currentUser.id, JSON.stringify(data));
   }
@@ -2828,6 +2918,7 @@ function resumeActiveWorkout() {
   wmActiveIndex = saved.activeIndex || 0;
   wmGlobalStartTime = saved.startTime || Date.now();
   wmSessionNote = saved.sessionNote || '';
+  wmSessionCardio = saved.cardio || null;
   wmState = saved.state || [];
   wmState.forEach(ex => { ex.timerRunning = false; ex.timeLeft = ex.restSeconds; });
 
@@ -2841,6 +2932,10 @@ function resumeActiveWorkout() {
   }, 1000);
 
   buildWMCarousel();
+  document.getElementById('wm-cardio-min').value = wmSessionCardio?.minutes || '';
+  document.getElementById('wm-cardio-status').textContent = wmSessionCardio
+    ? `${wmSessionCardio.type} · ${wmSessionCardio.minutes} dk · ${wmSessionCardio.distance} km`
+    : '';
   updateWMProgress();
 }
 
@@ -3040,7 +3135,9 @@ function getExerciseHistoryStats(exName) {
       volume: Math.round(vol),
       sets: setsCount,
       repsAvg: avgReps,
-      note: match.note || ''
+      note: match.note || '',
+      rpe: parseFloat(match.rpe) || null,
+      setDetails: Array.isArray(match.setDetails) ? match.setDetails : []
     };
     series.push(point);
     last = point;
@@ -3121,6 +3218,205 @@ function getISOWeekKey(date) {
   return `${d.getUTCFullYear()}-W${weekNo}`;
 }
 
+function getLocalDateKey(date = new Date()) {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function buildStarterProgram(name, split, exercises) {
+  return {
+    id: cpUid(), name,
+    days: split.map((dayName, i) => ({
+      id: cpUid(), name: dayName, title: dayName, shortLabel: dayName,
+      exercises: exercises[i].map(([exerciseName, muscleKey]) => ({
+        id: cpUid(), name: exerciseName, muscleKey, sets: 3, reps: '8-12', sr: '3x8-12', rest: '90 sn'
+      }))
+    }))
+  };
+}
+
+function installStarterProgram(key) {
+  const chest = [['Push-up', 'gogus'], ['Dumbbell Bench Press', 'gogus'], ['Dumbbell Shoulder Press', 'omuz'], ['Goblet Squat', 'quad'], ['Dumbbell Row', 'sirt']];
+  const lower = [['Squat', 'quad'], ['Romanian Deadlift', 'hamstring'], ['Leg Press', 'quad'], ['Leg Curl', 'hamstring'], ['Standing Calf Raise', 'baldir']];
+  const pull = [['Lat Pulldown', 'sirt'], ['Seated Cable Row', 'sirt'], ['Dumbbell Curl', 'biceps'], ['Face Pull', 'omuz'], ['Back Extension', 'kalca']];
+  const homeBodyweight = [['Push-up', 'gogus'], ['Pike Push-up', 'omuz'], ['Inverted Row (Bodyweight)', 'sirt'], ['Reverse Lunge', 'quad'], ['Glute Bridge', 'kalca']];
+  const presets = {
+    full: buildStarterProgram('Full Body · 3 Gün', ['Gün A', 'Gün B', 'Gün C'], [chest, lower, pull]),
+    upperlower: buildStarterProgram('Upper / Lower · 4 Gün', ['Üst A', 'Alt A', 'Üst B', 'Alt B'], [chest, lower, pull, lower]),
+    ppl: buildStarterProgram('Push Pull Legs · 6 Gün', ['Push A', 'Pull A', 'Legs A', 'Push B', 'Pull B', 'Legs B'], [chest, pull, lower, chest, pull, lower]),
+    home: buildStarterProgram('Evde Vücut Ağırlığı', ['Tüm Vücut A', 'Tüm Vücut B', 'Tüm Vücut C'], [homeBodyweight, homeBodyweight, homeBodyweight])
+  };
+  if (!cloudData.saved_programs) cloudData.saved_programs = [];
+  cloudData.saved_programs.push(presets[key]);
+  requestCloudSave();
+  showAppToast(`${presets[key].name} programlara eklendi.`);
+  renderView();
+}
+
+function getExerciseMuscleKey(exercise) {
+  if (exercise.muscleKey && MUSCLE_LABELS[exercise.muscleKey]) return exercise.muscleKey;
+  const needle = String(exercise.name || '').toLowerCase();
+  for (const [key, list] of Object.entries(EXERCISE_DB)) {
+    if (list.some(item => item.name.toLowerCase() === needle)) return key;
+  }
+  return null;
+}
+
+function getRecentMuscleVolume(days = 7) {
+  const start = Date.now() - days * 86400000;
+  const volume = {};
+  workoutHistoryCache.forEach(row => {
+    if (new Date(row.created_at).getTime() < start) return;
+    (row.workout_data?.exercises || []).forEach(ex => {
+      const key = getExerciseMuscleKey(ex);
+      if (key) volume[key] = (volume[key] || 0) + (parseInt(ex.sets, 10) || 0);
+    });
+  });
+  return volume;
+}
+
+function getPhotoDatabase() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error('Bu tarayıcı IndexedDB desteklemiyor.')); return; }
+    const request = indexedDB.open('trakFitnessPrivate', 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains('progressPhotos')) request.result.createObjectStore('progressPhotos', { keyPath: 'id' });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Fotoğraf veritabanı açılamadı.'));
+  });
+}
+
+async function getProgressPhotos() {
+  const db = await getPhotoDatabase();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('progressPhotos', 'readonly').objectStore('progressPhotos').getAll();
+    request.onsuccess = () => resolve(request.result
+      .filter(photo => !currentUser || photo.ownerId === currentUser.id)
+      .sort((a, b) => a.date.localeCompare(b.date)));
+    request.onerror = () => reject(request.error || new Error('Fotoğraflar okunamadı.'));
+  });
+}
+
+function renderHomeFitnessTools(main) {
+  const card = document.createElement('section');
+  card.className = 'feature-card';
+  const habitKey = `trakHabits_${currentUser?.id || 'guest'}`;
+  let habit = {};
+  try { habit = JSON.parse(safeGetStorage('local', habitKey) || '{}'); } catch (e) {}
+  const today = getLocalDateKey();
+  if (habit.date !== today) habit = { date: today, creatine: false, water: 0 };
+  const recent = getRecentMuscleVolume(7);
+  const missed = ['hamstring', 'baldir'].filter(k => !recent[k]);
+  const recovery = getRecentMuscleVolume(3);
+  const recoveryMarkup = Object.keys(MUSCLE_LABELS).map(key => {
+    const sets = recovery[key] || 0;
+    const state = sets >= 8 ? 'Yorgun' : sets >= 4 ? 'Toparlanıyor' : 'Hazır';
+    const color = sets >= 8 ? 'var(--warn)' : sets >= 4 ? 'var(--amber)' : 'var(--accent)';
+    return `<div class="recovery-line"><span>${MUSCLE_LABELS[key]}</span><b style="color:${color}">${state} · ${sets} set / 72 sa</b></div>`;
+  }).join('');
+  const activity = new Map();
+  workoutHistoryCache.forEach(row => {
+    const key = getLocalDateKey(row.created_at);
+    const volume = parseFloat(row.workout_data?.totalVolume) || 0;
+    activity.set(key, (activity.get(key) || 0) + volume);
+  });
+  const todayDate = new Date();
+  const firstDay = new Date(todayDate);
+  firstDay.setDate(firstDay.getDate() - 181);
+  const offset = firstDay.getDay();
+  firstDay.setDate(firstDay.getDate() - offset);
+  const cells = [];
+  for (let i = 0; i < 189; i++) {
+    const d = new Date(firstDay);
+    d.setDate(firstDay.getDate() + i);
+    const amount = activity.get(getLocalDateKey(d)) || 0;
+    const level = amount ? (amount < 500 ? 1 : amount < 2000 ? 2 : amount < 5000 ? 3 : 4) : 0;
+    cells.push(`<span class="activity-cell level-${level}" title="${d.toLocaleDateString('tr-TR')}: ${Math.round(amount)} kg"></span>`);
+  }
+  const bodyWeight = getBodyMetrics().slice().sort((a, b) => new Date(b.date) - new Date(a.date)).find(m => m.weight > 0)?.weight;
+  const lifts = [
+    ['Bench Press', 'bench', 1], ['Squat', 'squat', 1.5], ['Deadlift', 'deadlift', 2]
+  ];
+  const strength = bodyWeight ? lifts.map(([label, keyword, goal]) => {
+    const entry = getAllPRMap().find(p => p.name.toLowerCase().includes(keyword));
+    const ratio = entry ? entry.bestWeight / bodyWeight : 0;
+    const tier = ratio >= goal * 1.7 ? 'Elit' : ratio >= goal * 1.3 ? 'İleri' : ratio >= goal ? 'Orta' : 'Başlangıç';
+    return `<span class="program-badge">${label}: ${ratio.toFixed(2)}× BW · ${tier}</span>`;
+  }).join('') : '<span class="feature-muted">Güç rozetleri için Vücut Ölçümleri bölümüne kilo ekleyin.</span>';
+  const tonnage = getDashboardStats().totalTonnage;
+  const milestones = [10000, 50000, 100000].filter(n => tonnage >= n).map(n => `${n / 1000}t ✓`);
+  card.innerHTML = `
+    <h3>Akıllı Koç & Günlük Takip</h3>
+    <div class="feature-row">
+      <button class="feature-action" id="habit-creatine">${habit.creatine ? '✓' : '○'} Kreatin</button>
+      <button class="feature-action" id="habit-water">💧 Su ${Math.min(habit.water || 0, 3).toFixed(1)}/3 L · +250 ml</button>
+    </div>
+    <div class="feature-muted" style="margin-top:7px">${missed.length ? `Bu hafta ${missed.map(k => MUSCLE_LABELS[k].toLowerCase()).join(' ve ')} 0 set — dengeyi gözden geçirebilirsin.` : 'Arka bacak ve baldır bu hafta çalışılmış.'}</div>
+    <h3 style="margin-top:14px">Kas Toparlanma · 72 Saat</h3>${recoveryMarkup}
+    <h3 style="margin-top:14px">Güç Standartları</h3><div class="feature-row">${strength}</div>
+    <div class="feature-muted" style="margin-top:6px">Toplam tonaj ${Math.round(tonnage).toLocaleString('tr-TR')} kg ${milestones.length ? '· Kilometre taşı: ' + milestones.join(', ') : '· İlk kilometre taşı: 10t'}</div>
+    <h3 style="margin-top:14px">Son 6 Ay · Aktivite</h3><div class="activity-grid">${cells.join('')}</div>
+    <div class="feature-muted">Kare yoğunluğu günlük tonaja göre hesaplanır.</div>
+    <h3 style="margin-top:14px">Hazır Program Şablonları</h3>
+    <div class="feature-row">
+      <button class="feature-action" data-template="full">Full Body · 3 Gün</button>
+      <button class="feature-action" data-template="upperlower">Upper/Lower · 4 Gün</button>
+      <button class="feature-action" data-template="ppl">PPL · 6 Gün</button>
+      <button class="feature-action" data-template="home">Evde · Vücut Ağırlığı</button>
+    </div>
+    <h3 style="margin-top:14px">Mini Kardiyo & Mobilite</h3>
+    <div class="feature-row"><select id="cardio-type"><option>Eğimli Yürüyüş</option><option>Koşu</option><option>Bisiklet</option><option>Mobilite</option></select><input id="cardio-min" type="number" min="1" placeholder="Dakika"><input id="cardio-distance" type="number" min="0" step="0.1" placeholder="Mesafe km"><input id="cardio-incline" type="number" min="0" step="0.5" placeholder="Eğim %"><input id="cardio-speed" type="number" min="0" step="0.1" placeholder="Hız km/sa"><button class="feature-action" id="cardio-save">Kaydet</button></div>
+    <h3 style="margin-top:14px">İlerleme Fotoğrafları · Yalnızca Bu Cihazda</h3>
+    <div class="feature-row"><input id="photo-date" type="date" value="${today}"><input id="photo-file" type="file" accept="image/*"><button class="feature-action" id="photo-save">Fotoğraf Ekle</button></div>
+    <div class="feature-row" id="photo-compare-wrap"></div>
+  `;
+  main.appendChild(card);
+  card.querySelector('#habit-creatine').onclick = () => {
+    habit.creatine = !habit.creatine; safeSetStorage('local', habitKey, JSON.stringify(habit)); renderHomeMenu();
+  };
+  card.querySelector('#habit-water').onclick = () => {
+    habit.water = Math.min(3, Math.round(((habit.water || 0) + 0.25) * 4) / 4);
+    safeSetStorage('local', habitKey, JSON.stringify(habit)); renderHomeMenu();
+  };
+  card.querySelectorAll('[data-template]').forEach(btn => btn.onclick = () => installStarterProgram(btn.dataset.template));
+  card.querySelector('#cardio-save').onclick = () => {
+    const minutes = parseInt(card.querySelector('#cardio-min').value, 10);
+    if (!minutes || minutes < 1) { showAppToast('Kardiyo süresini dakika olarak girin.'); return; }
+    const key = `trakCardio_${currentUser?.id || 'guest'}`;
+    let rows = [];
+    try { rows = JSON.parse(safeGetStorage('local', key) || '[]'); } catch (e) {}
+    rows.push({ date: today, type: card.querySelector('#cardio-type').value, minutes, distance: parseFloat(card.querySelector('#cardio-distance').value) || 0, incline: parseFloat(card.querySelector('#cardio-incline').value) || 0, speed: parseFloat(card.querySelector('#cardio-speed').value) || 0 });
+    safeSetStorage('local', key, JSON.stringify(rows));
+    showAppToast('Kardiyo kaydı bu cihaza eklendi.');
+    card.querySelector('#cardio-min').value = '';
+  };
+  card.querySelector('#photo-save').onclick = async () => {
+    const file = card.querySelector('#photo-file').files[0];
+    if (!file || !file.type.startsWith('image/')) { showAppToast('Karşılaştırmak için bir görsel seçin.'); return; }
+    try {
+      const db = await getPhotoDatabase();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('progressPhotos', 'readwrite');
+        tx.objectStore('progressPhotos').put({ id: cpUid(), ownerId: currentUser?.id || 'guest', date: card.querySelector('#photo-date').value || today, blob: file });
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error || new Error('Fotoğraf kaydedilemedi.'));
+      });
+      showAppToast('Fotoğraf cihazınızda özel olarak kaydedildi.');
+      renderHomeMenu();
+    } catch (e) { showAppToast(e.message || 'Fotoğraf kaydedilemedi.'); }
+  };
+  getProgressPhotos().then(photos => {
+    if (!document.body.contains(card) || !photos.length) return;
+    progressPhotoUrls.forEach(url => URL.revokeObjectURL(url));
+    progressPhotoUrls = photos.map(p => URL.createObjectURL(p.blob));
+    const urls = progressPhotoUrls;
+    const before = photos[0], after = photos[photos.length - 1];
+    const wrap = card.querySelector('#photo-compare-wrap');
+    wrap.innerHTML = `<span class="feature-muted">${escapeHtml(before.date)} → ${escapeHtml(after.date)}</span><div class="photo-compare"><img src="${urls[urls.length - 1]}" alt="Son ilerleme fotoğrafı"><div class="photo-before" id="photo-before"><img src="${urls[0]}" alt="İlk ilerleme fotoğrafı"></div></div><input id="photo-slider" type="range" min="0" max="100" value="50" aria-label="Fotoğrafları karşılaştır">`;
+    card.querySelector('#photo-slider').oninput = e => { card.querySelector('#photo-before').style.width = `${e.target.value}%`; };
+  }).catch(() => {});
+}
+
 // --- ANA MENÜ ---
 function renderHomeMenu() {
   const main = document.getElementById('main');
@@ -3169,6 +3465,7 @@ function renderHomeMenu() {
     </div>
   `;
   main.appendChild(hero);
+  renderHomeFitnessTools(main);
 
   const stack = document.createElement('div');
   stack.className = 'menu-stack';
@@ -3530,6 +3827,64 @@ async function saveHistoryEntryToCloud(entry) {
     setPendingWorkouts(q);
     return { error: null, offline: true };
   }
+}
+
+function downloadWorkoutShareCard(entry, prCount) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1920;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) { showAppToast('Paylaşım kartı oluşturulamadı.'); return; }
+  const bg = ctx.createLinearGradient(0, 0, 1080, 1920);
+  bg.addColorStop(0, '#11151b');
+  bg.addColorStop(1, '#050607');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1080, 1920);
+  ctx.fillStyle = '#c6f432';
+  ctx.fillRect(80, 120, 920, 8);
+  ctx.font = '700 54px Inter, sans-serif';
+  ctx.fillText('TRAK FITNESS', 82, 205);
+  ctx.fillStyle = '#f3f5f8';
+  ctx.font = '800 88px Arial, sans-serif';
+  ctx.fillText('WORKOUT', 80, 440);
+  ctx.fillText('COMPLETE', 80, 540);
+  ctx.fillStyle = '#c6f432';
+  ctx.font = '700 36px Arial, sans-serif';
+  ctx.fillText(String(entry.dayLabel || 'Antrenman').slice(0, 32), 84, 625);
+  const metrics = [
+    ['TOPLAM TONAJ', `${Math.round(entry.totalVolume || 0).toLocaleString('tr-TR')} kg`],
+    ['SÜRE', entry.duration || '—'],
+    ['KIRILAN PR', String(prCount)],
+    ['TARİH', entry.dateStr || new Date().toLocaleDateString('tr-TR')]
+  ];
+  metrics.forEach(([label, value], i) => {
+    const y = 790 + i * 210;
+    ctx.fillStyle = '#1b1f29';
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(80, y, 920, 160, 24);
+    else ctx.rect(80, y, 920, 160);
+    ctx.fill();
+    ctx.fillStyle = '#8c96a7';
+    ctx.font = '600 26px Arial, sans-serif';
+    ctx.fillText(label, 116, y + 52);
+    ctx.fillStyle = '#f3f5f8';
+    ctx.font = '700 52px Arial, sans-serif';
+    ctx.fillText(String(value).slice(0, 34), 116, y + 118);
+  });
+  ctx.fillStyle = '#8c96a7';
+  ctx.font = '500 25px Arial, sans-serif';
+  ctx.fillText('Güç, emek ve istikrar.', 82, 1710);
+  ctx.fillStyle = '#c6f432';
+  ctx.fillRect(80, 1780, 920, 5);
+  canvas.toBlob(blob => {
+    if (!blob) { showAppToast('Paylaşım görseli indirilemedi.'); return; }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `trak-workout-${getLocalDateKey()}.png`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, 'image/png');
 }
 
 function deleteHistory(id) {
@@ -4239,6 +4594,50 @@ function buildSetDetailsPanel(panel, ex, dayId, idx, setsTotal, defaultWeight, d
   return { refresh: () => { logs = getSetLogs(dayId, idx, ex, setsTotal, defaultWeight, defaultReps); renderRows(); } };
 }
 
+function bindExerciseTools(card, ex, day, idx, getWeightValue, onWarmup, onSwap) {
+  let currentName = ex.name;
+  const barSelect = card.querySelector('.plate-bar');
+  const plateResult = card.querySelector('.plate-result');
+  const plateColors = { 25: 'p25', 20: '', 15: 'p15', 10: 'p10', 5: 'p5', 2.5: 'p2', 1.25: 'p2' };
+  card.querySelector('.plate-calc').onclick = () => {
+    const total = Math.max(0, parseFloat(getWeightValue()) || 0);
+    const perSide = Math.round(((total - parseFloat(barSelect.value)) / 2) * 4) / 4;
+    if (perSide < 0) { plateResult.textContent = 'Ağırlık seçilen bardan düşük.'; return; }
+    let remaining = perSide;
+    const pieces = [];
+    [20, 15, 10, 5, 2.5, 1.25, 25].forEach(weight => {
+      const count = Math.floor((remaining + 0.001) / weight);
+      if (count > 0) {
+        pieces.push(`<span class="plate-chip ${plateColors[weight]}">${count}×${weight}</span>`);
+        remaining = Math.round((remaining - count * weight) * 100) / 100;
+      }
+    });
+    plateResult.innerHTML = `${fmt(total)} kg · her tarafa ${pieces.length ? pieces.join(' + ') : 'plaka yok'}`;
+  };
+  card.querySelector('.warmup-add').onclick = () => {
+    const target = Math.max(0, parseFloat(getWeightValue()) || 0);
+    if (!target) { showAppToast('Önce hedef çalışma ağırlığını girin.'); return; }
+    const working = getSetLogs(day.id, idx, ex, parseSetsTotal(ex.sr || ex.sets), target, ex.reps || '10').filter(s => s.type !== 'W');
+    const warmups = [[0.4, 8], [0.6, 5], [0.8, 3]].map(([percent, reps]) => ({
+      w: Math.round(target * percent / 2.5) * 2.5, r: reps, type: 'W', rpe: '', done: false
+    }));
+    saveSetLogs(day.id, idx, ex, [...warmups, ...working]);
+    onWarmup();
+    showAppToast('3 ısınma seti eklendi.');
+  };
+  card.querySelector('.exercise-swap').onclick = () => {
+    const muscle = getExerciseMuscleKey(ex);
+    const options = muscle ? (EXERCISE_DB[muscle] || []).filter(item => item.name !== currentName) : [];
+    if (!options.length) { showAppToast('Bu hareket için aynı kas grubunda alternatif bulunamadı.'); return; }
+    const alternative = options[Math.floor(Math.random() * options.length)];
+    currentName = alternative.name;
+    card.querySelector('.ex-name').textContent = alternative.name;
+    card.querySelector('.link-btn').onclick = () => openImg(currentName);
+    if (onSwap) onSwap(alternative.name, muscle);
+    showAppToast(`Bu seans için alternatif: ${alternative.name}`);
+  };
+}
+
 function renderDaySection(day, main, isReadOnly) {
   if (!isReadOnly && day.exercises && day.exercises.length > 0) {
     const startBtn = document.createElement('button');
@@ -4312,9 +4711,25 @@ function renderDaySection(day, main, isReadOnly) {
     }
 
     const hist = getExerciseHistoryStats(ex.name);
-    const lastHintHtml = hist.last
+    let coachingHtml = '';
+    if (hist.series.length >= 3) {
+      const recentThree = hist.series.slice(-3);
+      const flat = recentThree.every(p => p.est1RM <= recentThree[0].est1RM + 0.2);
+      const highRpe = recentThree.filter(p => p.rpe >= 9).length >= 2;
+      if (flat || highRpe) coachingHtml = `<div class="feature-muted" style="color:var(--amber);margin:7px 0">Koç notu: ${highRpe ? 'Ortalama RPE yüksek gidiyor; toparlanmayı ve gerekirse %70 civarı deload haftasını düşünebilirsin.' : 'Son 3 seansta ilerleme sınırlı; uyku, teknik ve toparlanmayı kontrol et.'}</div>`;
+    }
+    if (hist.last?.setDetails?.length) {
+      const targetMatch = String(ex.reps || displaySr).match(/\d+\s*[-–]\s*(\d+)/);
+      const targetTop = targetMatch ? parseInt(targetMatch[1], 10) : 0;
+      const working = hist.last.setDetails.filter(s => s.type !== 'W');
+      const progressionSets = parseSetsTotal(ex.sr || ex.sets);
+      if (targetTop && working.length >= progressionSets && working.slice(0, progressionSets).every(s => s.r >= targetTop)) {
+        coachingHtml = `<div class="feature-muted" style="color:var(--accent);margin:7px 0">↑ Çift ilerleme: sonraki seansta +2.5 kg deneyebilirsin.</div>` + coachingHtml;
+      }
+    }
+    const lastHintHtml = (hist.last
       ? `<div class="last-session-pill" title="Dokunarak son ağırlığı uygula">Son: <b>${fmt(hist.last.weight)} kg</b> · ${hist.last.sets} set · ~${hist.last.repsAvg} tek · 1RM ~${fmt(hist.last.est1RM)} kg</div>`
-      : '';
+      : '') + coachingHtml;
 
     const setsTotal = parseSetsTotal(ex.sr || ex.sets);
     const defaultReps = ex.reps || (ex.sr && String(ex.sr).includes('x') ? String(ex.sr).split('x')[1] : '10');
@@ -4330,6 +4745,13 @@ function renderDaySection(day, main, isReadOnly) {
         <div class="meta-item">Süre: <b>~${exMin} dk</b></div>
       </div>
       ${lastHintHtml}
+      <div class="feature-row">
+        <select class="plate-bar" aria-label="Bar ağırlığı"><option value="20">20 kg Olimpik</option><option value="15">15 kg</option><option value="10">10 kg EZ</option></select>
+        <button class="feature-action plate-calc">Plaka Hesapla</button>
+        <button class="feature-action warmup-add">Isınma Seti Ekle</button>
+        <button class="feature-action exercise-swap">Makine Dolu · Alternatif</button>
+        <div class="feature-muted plate-result" aria-live="polite"></div>
+      </div>
       <div class="stepper">
         <button class="minus">−</button>
         <div class="weight-display"><input type="number" inputmode="decimal" class="wnum-input" value="${fmt(weight)}" step="0.5" min="0"/><span class="weight-unit">kg</span></div>
@@ -4342,9 +4764,16 @@ function renderDaySection(day, main, isReadOnly) {
         <span>Dinlenme Sayacı</span>
         <span style="color:var(--accent); font-family:'IBM Plex Mono'; font-size:10px;">${getAppSettings().autoTimer ? 'OTO-BAŞLA AÇIK' : 'MANUEL'}</span>
       </div>
-      <div class="timer-row"><div class="timer-display">00:00</div><button class="timer-btn start">Başlat</button><button class="timer-btn reset">↺</button></div>
+      <div class="timer-row"><button class="timer-btn timer-adjust" data-seconds="-15">−15</button><div class="timer-display">00:00</div><button class="timer-btn start">Başlat</button><button class="timer-btn reset">↺</button><button class="timer-btn timer-adjust" data-seconds="15">+15</button></div>
     `;
     card.querySelector('.link-btn').onclick = () => openImg(ex.name);
+    let sessionExerciseName = ex.name;
+    bindExerciseTools(card, ex, day, idx, () => current, () => {
+      const logs = getSetLogs(day.id, idx, ex, setsTotal, current, defaultReps);
+      setsDone = logs.filter(l => l.done).length;
+      renderSets(logs.length);
+      if (setDetailsCtrl) setDetailsCtrl.refresh();
+    }, name => { sessionExerciseName = name; });
 
     const wInput = card.querySelector('.wnum-input');
     const prSlot = card.querySelector('.pr-live-slot');
@@ -4407,6 +4836,7 @@ function renderDaySection(day, main, isReadOnly) {
     let running = false;
     const timerDisplay = card.querySelector('.timer-display');
     const timerStartBtn = card.querySelector('.timer-btn.start');
+    let timerTargetEndTime = 0;
 
     function renderTimer() {
       timerDisplay.textContent = fmtTime(timeLeft);
@@ -4419,9 +4849,9 @@ function renderDaySection(day, main, isReadOnly) {
       running = true;
       timerStartBtn.textContent = 'Durdur';
       timerStartBtn.className = 'timer-btn pause';
-      const targetEndTime = Date.now() + (timeLeft * 1000);
+      timerTargetEndTime = Date.now() + (timeLeft * 1000);
       timerInterval = setInterval(() => {
-        timeLeft = Math.max(0, Math.ceil((targetEndTime - Date.now()) / 1000));
+        timeLeft = Math.max(0, Math.ceil((timerTargetEndTime - Date.now()) / 1000));
         if (timeLeft <= 0) {
           clearInterval(timerInterval);
           running = false;
@@ -4436,6 +4866,11 @@ function renderDaySection(day, main, isReadOnly) {
       renderTimer();
     }
     renderTimer();
+    card.querySelectorAll('.timer-adjust').forEach(button => button.onclick = () => {
+      timeLeft = Math.max(0, timeLeft + parseInt(button.dataset.seconds, 10));
+      if (running) timerTargetEndTime = Date.now() + timeLeft * 1000;
+      renderTimer();
+    });
 
     timerStartBtn.onclick = () => {
       if (!running) startTimer(false);
@@ -4503,7 +4938,7 @@ function renderDaySection(day, main, isReadOnly) {
     };
 
     dayState.push({
-      ex, idx, name: ex.name, setsTotal, defaultReps,
+      ex, idx, getName: () => sessionExerciseName, setsTotal, defaultReps,
       getWeight: () => current
     });
 
@@ -4519,6 +4954,24 @@ function renderDaySection(day, main, isReadOnly) {
 
   if (isReadOnly) return;
 
+  const sessionStartedAt = Date.now();
+  let sessionCardio = null;
+  const cardioCard = document.createElement('section');
+  cardioCard.className = 'feature-card';
+  cardioCard.innerHTML = `<h3>Mini Kardiyo & Mobilite</h3><div class="feature-row"><select class="cardio-type"><option>Eğimli Yürüyüş</option><option>Koşu</option><option>Bisiklet</option><option>Mobilite</option></select><input class="cardio-min" type="number" min="1" placeholder="Dakika"><input class="cardio-incline" type="number" min="0" step="0.5" placeholder="Eğim %"><input class="cardio-speed" type="number" min="0" step="0.1" placeholder="Hız km/sa"><input class="cardio-distance" type="number" min="0" step="0.1" placeholder="Mesafe km"><button class="feature-action cardio-add">Ekle</button></div><div class="feature-muted cardio-status">Antrenman kaydına eklenir.</div>`;
+  cardioCard.querySelector('.cardio-add').onclick = () => {
+    const minutes = parseInt(cardioCard.querySelector('.cardio-min').value, 10);
+    if (!minutes || minutes < 1) { showAppToast('Kardiyo süresini dakika olarak girin.'); return; }
+    sessionCardio = {
+      type: cardioCard.querySelector('.cardio-type').value, minutes,
+      incline: parseFloat(cardioCard.querySelector('.cardio-incline').value) || 0,
+      speed: parseFloat(cardioCard.querySelector('.cardio-speed').value) || 0,
+      distance: parseFloat(cardioCard.querySelector('.cardio-distance').value) || 0
+    };
+    cardioCard.querySelector('.cardio-status').textContent = `${sessionCardio.type} · ${minutes} dk · ${sessionCardio.distance} km`;
+  };
+  main.appendChild(cardioCard);
+
   const sessionNote = document.createElement('textarea');
   sessionNote.className = 'session-note-box';
   sessionNote.placeholder = 'Bugünkü antrenman notunuz (enerji, uyku, ağrı vb.)...';
@@ -4533,7 +4986,7 @@ function renderDaySection(day, main, isReadOnly) {
   saveBtn.onclick = () => {
     const doneExercises = dayState.map(s => {
       const logs = getSetLogs(day.id, s.idx, s.ex, s.setsTotal, s.getWeight(), s.defaultReps);
-      return summarizeExerciseForHistory(s.name, logs, s.getWeight(), s.setsTotal, getExNote(day.id, s.idx, s.ex));
+      return summarizeExerciseForHistory(s.getName(), logs, s.getWeight(), s.setsTotal, getExNote(day.id, s.idx, s.ex));
     }).filter(s => s.sets > 0);
 
     if (doneExercises.length === 0) {
@@ -4553,6 +5006,8 @@ function renderDaySection(day, main, isReadOnly) {
           dayLabel: day.name || day.title || day.shortLabel,
           dateStr: now.toLocaleDateString('tr-TR'),
           totalVolume: Math.round(totalVolume),
+          duration: fmtTime(Math.floor((Date.now() - sessionStartedAt) / 1000)),
+          cardio: sessionCardio,
           note: sessionNote.value.trim(),
           exercises: doneExercises
         };
@@ -4563,6 +5018,7 @@ function renderDaySection(day, main, isReadOnly) {
         }
         await saveCloudData();
         const prCount = doneExercises.filter(e => e.isPR).length;
+        downloadWorkoutShareCard(entry, prCount);
         showAppToast(
           result.offline
             ? 'Çevrimdışı kaydedildi, internet gelince senkronize edilecek.'
@@ -4588,6 +5044,7 @@ function openWorkoutMode(dayObj) {
   wmCurrentDayObj = dayObj;
   wmActiveIndex = 0;
   wmSessionNote = '';
+  wmSessionCardio = null;
 
   wmState = dayObj.exercises.map((ex, idx) => {
     const setsTotal = parseSetsTotal(ex.sr || ex.sets);
@@ -4624,6 +5081,8 @@ function openWorkoutMode(dayObj) {
   }, 1000);
 
   buildWMCarousel();
+  document.getElementById('wm-cardio-min').value = '';
+  document.getElementById('wm-cardio-status').textContent = '';
   updateWMProgress();
   saveActiveWorkoutState();
 }
@@ -4652,6 +5111,13 @@ function buildWMCarousel() {
         <div class="meta-item">Hedef: <b>${escapeHtml(displaySr)}</b></div>
         <div class="meta-item">Dinlenme: <b>${escapeHtml(restValueForDisplay)}</b></div>
       </div>
+      <div class="feature-row">
+        <select class="plate-bar" aria-label="Bar ağırlığı"><option value="20">20 kg Olimpik</option><option value="15">15 kg</option><option value="10">10 kg EZ</option></select>
+        <button class="feature-action plate-calc">Plaka Hesapla</button>
+        <button class="feature-action warmup-add">Isınma Seti Ekle</button>
+        <button class="feature-action exercise-swap">Makine Dolu · Alternatif</button>
+        <div class="feature-muted plate-result" aria-live="polite"></div>
+      </div>
       ${hist.last ? `<div class="last-session-pill">Son: <b>${fmt(hist.last.weight)} kg</b> · ${hist.last.sets} set · ~${hist.last.repsAvg} tek</div>` : ''}
       <div class="stepper" style="padding:6px; border-radius:14px;">
         <button class="minus" style="width:54px; height:48px;">−</button>
@@ -4669,13 +5135,24 @@ function buildWMCarousel() {
         <span style="color:var(--accent); font-family:'IBM Plex Mono'; font-size:10px;">${getAppSettings().autoTimer ? 'OTO' : 'MANUEL'}</span>
       </div>
       <div class="timer-row" style="padding:7px;">
+        <button class="timer-btn timer-adjust" data-seconds="-15" style="height:44px">−15</button>
         <div class="timer-display" style="font-size:24px; width:80px;">00:00</div>
         <button class="timer-btn start" style="height:44px; font-size:14px;">Başlat</button>
         <button class="timer-btn reset" style="height:44px; font-size:16px;">↺</button>
+        <button class="timer-btn timer-adjust" data-seconds="15" style="height:44px">+15</button>
       </div>
       <button class="wm-skip-btn">↓ Sonraki Harekete Geç</button>
     `;
     card.querySelector('.link-btn').onclick = () => openImg(ex.name);
+    bindExerciseTools(card, ex, wmCurrentDayObj, ex.originalIdx, () => ex.weight, () => {
+      const logs = getSetLogs(wmCurrentDayObj.id, ex.originalIdx, ex, ex.setsTotal, ex.weight, ex.defaultReps);
+      ex.setsTotal = logs.length;
+      ex.setsDone = logs.filter(l => l.done).length;
+      renderWMSetUI();
+      if (detailsCtrl) detailsCtrl.refresh();
+      updateWMProgress();
+      saveActiveWorkoutState();
+    }, name => { ex.name = name; saveActiveWorkoutState(); });
 
     const prSlot = card.querySelector('.pr-live-slot');
     const checkPR = () => {
@@ -4726,6 +5203,7 @@ function buildWMCarousel() {
       timerDisplay.textContent = fmtTime(ex.timeLeft);
       timerDisplay.classList.toggle('running', ex.timerRunning);
       timerDisplay.classList.toggle('done', ex.timeLeft <= 0);
+      updateWMMiniTimer();
     };
     const startWMTimer = (resetFirst = false) => {
       if (ex.timerInterval) clearInterval(ex.timerInterval);
@@ -4749,6 +5227,7 @@ function buildWMCarousel() {
       renderWMTimer();
     };
     renderWMTimer();
+    card.querySelectorAll('.timer-adjust').forEach(button => button.onclick = () => adjustWMTimer(parseInt(button.dataset.seconds, 10)));
 
     const advanceAfterComplete = () => {
       setTimeout(() => {
@@ -4879,6 +5358,7 @@ function updateWMCarouselClasses() {
       prevBtn.classList.remove('show');
     }
   });
+  updateWMMiniTimer();
   requestAnimationFrame(alignWMTrack);
 }
 
@@ -4914,6 +5394,10 @@ async function finishWorkoutMode(sessionNoteText = '') {
     finalDuration = fmtTime(Math.floor((Date.now() - wmGlobalStartTime) / 1000));
   }
   wmState.forEach(ex => { if (ex.timerInterval) clearInterval(ex.timerInterval); });
+  if (wakeLockSentinel) {
+    await wakeLockSentinel.release();
+    wakeLockSentinel = null;
+  }
 
   const doneExercises = wmState.map(s => {
     const logs = getSetLogs(wmCurrentDayObj.id, s.originalIdx, s, s.setsTotal, s.weight, s.defaultReps);
@@ -4929,6 +5413,7 @@ async function finishWorkoutMode(sessionNoteText = '') {
       exercises: doneExercises,
       duration: finalDuration,
       totalVolume: Math.round(totalVolume),
+      cardio: wmSessionCardio,
       note: sessionNoteText || ''
     };
     const res = await saveHistoryEntryToCloud(entry);
@@ -4937,6 +5422,7 @@ async function finishWorkoutMode(sessionNoteText = '') {
       clearSetLogsForExercise(wmCurrentDayObj.id, ex.originalIdx, ex);
     }
     const prCount = doneExercises.filter(e => e.isPR).length;
+    downloadWorkoutShareCard(entry, prCount);
     showAppToast(
       res.offline
         ? 'Çevrimdışı kaydedildi, bağlantı gelince eşitlenecek!'
@@ -5026,6 +5512,20 @@ async function renderCommunity() {
     return;
   }
 
+  const communityFilters = document.createElement('section');
+  communityFilters.className = 'feature-card';
+  communityFilters.innerHTML = `<h3>Program Ara & Filtrele</h3><div class="feature-row"><input id="community-search" type="search" placeholder="Program veya kullanıcı ara"><select id="community-tag"><option value="">Tüm etiketler</option><option>3 Gün</option><option>5 Gün</option><option>PPL</option><option>Hipertrofi</option><option>Güç</option></select></div><div class="feature-muted like-sync-status">Beğeniler Supabase ile eşitlenir.</div>`;
+  main.insertBefore(communityFilters, loadingNote.nextSibling);
+  const { data: likeSummaries, error: likeSummaryError } = await supabaseClient.rpc(
+    'get_program_like_summary',
+    { p_program_ids: data.map(row => row.id) }
+  );
+  const likesByProgram = new Map((likeSummaries || []).map(item => [String(item.program_id), item]));
+  if (likeSummaryError) {
+    communityFilters.querySelector('.like-sync-status').textContent = `Beğeniler yüklenemedi: ${likeSummaryError.message}`;
+    showAppToast(`Beğeniler yüklenemedi: ${likeSummaryError.message}`);
+  }
+
   data.forEach(row => {
     const card = document.createElement('div');
     card.className = 'comm-card';
@@ -5034,21 +5534,77 @@ async function renderCommunity() {
     const authorName = row.program_data?.author_username || row.profiles?.username || 'anonim';
     const isOwner = row.user_id === currentUser.id;
     const dayLen = row.program_data?.days?.length || 0;
+    const titleText = String(row.title || '').toLowerCase();
+    const tagList = [`${dayLen} Gün`];
+    const sharedTags = Array.isArray(row.program_data?.tags) ? row.program_data.tags : [];
+    sharedTags.forEach(tag => {
+      if (typeof tag === 'string' && tag.trim()) tagList.push(tag.trim());
+    });
+    if (dayLen === 6 || titleText.includes('ppl')) tagList.push('PPL');
+    if (titleText.includes('hipertrofi')) tagList.push('Hipertrofi');
+    if (titleText.includes('güç') || titleText.includes('strength')) tagList.push('Güç');
+    card.dataset.search = `${row.title || ''} ${authorName}`.toLowerCase();
+    card.dataset.tags = tagList.join('|');
+    const savedLikes = likesByProgram.get(String(row.id));
+    const likeState = {
+      count: Number(savedLikes?.like_count) || 0,
+      liked: !!savedLikes?.liked_by_me
+    };
 
     card.innerHTML = `
       <div class="comm-header-row"><div class="comm-author">Paylaşan: <b>@${escapeHtml(authorName)}</b></div><div class="comm-date">${escapeHtml(dateStr)}</div></div>
       <div class="comm-title">${escapeHtml(row.title)}</div>
       <div style="font-size:12.5px; color:var(--text-dim); margin-bottom:4px; font-weight:600;">${dayLen} Günlük Program</div>
+      <div class="feature-row">${[...new Set(tagList)].map(tag => `<span class="program-badge">${escapeHtml(tag)}</span>`).join('')}</div>
       <div class="comm-actions">
+        <button class="comm-btn like" ${likeSummaryError ? 'disabled' : ''}>${likeState.liked ? '♥' : '♡'} ${likeState.count}</button>
         <button class="comm-btn view">İncele</button>
         <button class="comm-btn add">Kopyala</button>
         ${isOwner ? '<button class="comm-btn delete">Sil</button>' : ''}
       </div>`;
     card.querySelector('.comm-btn.view').onclick = () => { viewingCommunityProgram = row; currentSubDay = 0; renderCommunity(); };
     card.querySelector('.comm-btn.add').onclick = () => cloneCommunityProgram(row.id);
+    card.querySelector('.comm-btn.like').onclick = async event => {
+      const button = event.currentTarget;
+      if (button.disabled) return;
+      const wasLiked = likeState.liked;
+      button.disabled = true;
+      const mutation = wasLiked
+        ? await supabaseClient.from('program_likes').delete().eq('program_id', row.id).eq('user_id', currentUser.id)
+        : await supabaseClient.from('program_likes').insert({ program_id: row.id, user_id: currentUser.id });
+      if (mutation.error) {
+        showAppToast(`Beğeni kaydedilemedi: ${mutation.error.message}`);
+        button.disabled = false;
+        return;
+      }
+      const { data: updatedLikes, error: refreshError } = await supabaseClient.rpc(
+        'get_program_like_summary',
+        { p_program_ids: [row.id] }
+      );
+      if (refreshError) {
+        likeState.liked = !wasLiked;
+        likeState.count = Math.max(0, likeState.count + (likeState.liked ? 1 : -1));
+        showAppToast(`Beğeni kaydedildi ancak sayaç yenilenemedi: ${refreshError.message}`);
+      } else {
+        const updated = updatedLikes?.find(item => String(item.program_id) === String(row.id));
+        likeState.liked = !!updated?.liked_by_me;
+        likeState.count = Number(updated?.like_count) || 0;
+      }
+      button.textContent = `${likeState.liked ? '♥' : '♡'} ${likeState.count}`;
+      button.disabled = false;
+    };
     if (isOwner) card.querySelector('.comm-btn.delete').onclick = () => deleteCommunityProgram(row.id);
     main.appendChild(card);
   });
+  const applyCommunityFilters = () => {
+    const query = communityFilters.querySelector('#community-search').value.trim().toLowerCase();
+    const tag = communityFilters.querySelector('#community-tag').value;
+    main.querySelectorAll('.comm-card').forEach(card => {
+      card.style.display = (!query || card.dataset.search.includes(query)) && (!tag || card.dataset.tags.split('|').includes(tag)) ? '' : 'none';
+    });
+  };
+  communityFilters.querySelector('#community-search').oninput = applyCommunityFilters;
+  communityFilters.querySelector('#community-tag').onchange = applyCommunityFilters;
 }
 
 function deleteCommunityProgram(programId) {
@@ -5702,16 +6258,33 @@ function renderAnalysis(prog, container) {
       });
     });
   });
+  if (selectedAnalysisMode === 'recovery') {
+    Object.keys(MUSCLE_LABELS).forEach(k => { ana_totals[k] = 0; yard_totals[k] = 0; contributors[k] = []; });
+    const cutoff = Date.now() - 72 * 60 * 60 * 1000;
+    workoutHistoryCache.forEach(row => {
+      if (new Date(row.created_at).getTime() < cutoff) return;
+      (row.workout_data?.exercises || []).forEach(ex => {
+        const key = getExerciseMuscleKey(ex);
+        if (!key) return;
+        const sets = parseInt(ex.sets, 10) || 0;
+        ana_totals[key] += sets;
+        contributors[key].push({ name: ex.name, day: new Date(row.created_at).toLocaleDateString('tr-TR'), sets, role: 'Son 72 saat' });
+      });
+    });
+  }
 
   const getColor = (mk) => {
     const s = (ana_totals[mk] || 0) + (yard_totals[mk] || 0);
+    if (selectedAnalysisMode === 'recovery') return s >= 8 ? 'var(--warn)' : s >= 4 ? 'var(--amber)' : 'var(--status-ok)';
     if (s <= 0) return 'var(--status-zero)';
     if (s < 10) return 'var(--status-low)';
     if (s <= 20) return 'var(--status-ok)';
     return 'var(--status-high)';
   };
   const getTextColor = (mk) => ((ana_totals[mk] || 0) + (yard_totals[mk] || 0)) <= 0 ? 'var(--text-dim)' : getColor(mk);
-  const getStatusLabel = (s) => s <= 0 ? 'Çalışılmıyor' : (s < 10 ? 'Düşük Hacim' : (s <= 20 ? 'Optimal (10–20)' : 'Yüksek Hacim'));
+  const getStatusLabel = (s) => selectedAnalysisMode === 'recovery'
+    ? (s >= 8 ? 'Yorgun' : s >= 4 ? 'Toparlanıyor' : 'Hazır')
+    : s <= 0 ? 'Çalışılmıyor' : (s < 10 ? 'Düşük Hacim' : (s <= 20 ? 'Optimal (10–20)' : 'Yüksek Hacim'));
 
   const makeLabel = (x, y, align, key) => {
     const totalSets = (ana_totals[key] || 0) + (yard_totals[key] || 0);
@@ -5728,12 +6301,12 @@ function renderAnalysis(prog, container) {
   };
 
   container.innerHTML = `
-    <div class="analysis-title">Akıllı Hacim Analizi</div>
+    <div class="analysis-title">Kas Haritası</div>
+    <div class="feature-row" style="margin-bottom:8px"><button class="feature-action analysis-mode-btn" data-mode="volume">Hacim</button><button class="feature-action analysis-mode-btn" data-mode="recovery">Toparlanma · 72 sa</button></div>
     <div class="volume-legend">
-      <span class="legend-item"><span class="legend-swatch" style="background:var(--status-zero);"></span>0 Set</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:var(--status-low);"></span>&lt;10 Düşük</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:var(--status-ok);"></span>10–20 Optimal</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:var(--status-high);"></span>&gt;20 Yüksek</span>
+      ${selectedAnalysisMode === 'recovery'
+        ? '<span class="legend-item"><span class="legend-swatch" style="background:var(--status-ok);"></span>Hazır</span><span class="legend-item"><span class="legend-swatch" style="background:var(--amber);"></span>Toparlanıyor</span><span class="legend-item"><span class="legend-swatch" style="background:var(--warn);"></span>Yorgun</span>'
+        : '<span class="legend-item"><span class="legend-swatch" style="background:var(--status-zero);"></span>0 Set</span><span class="legend-item"><span class="legend-swatch" style="background:var(--status-low);"></span>&lt;10 Düşük</span><span class="legend-item"><span class="legend-swatch" style="background:var(--status-ok);"></span>10–20 Optimal</span><span class="legend-item"><span class="legend-swatch" style="background:var(--status-high);"></span>&gt;20 Yüksek</span>'}
     </div>
     <div class="svg-container">
       <div class="svg-box">
@@ -5818,6 +6391,10 @@ function renderAnalysis(prog, container) {
   `;
 
   const mbBox = container.querySelector('#mb-box');
+  container.querySelectorAll('.analysis-mode-btn').forEach(button => {
+    button.classList.toggle('active', button.dataset.mode === selectedAnalysisMode);
+    button.onclick = () => { selectedAnalysisMode = button.dataset.mode; renderAnalysis(prog, container); };
+  });
   const showBreakdown = (mk) => {
     selectedMuscleBreakdown = mk;
     container.querySelectorAll('.muscle-chip').forEach(ch => ch.classList.toggle('active', ch.dataset.muscle === mk));

@@ -1034,11 +1034,13 @@
     border-radius: 12px;
     background: var(--surface-2);
     border: 1px solid var(--line);
+    overflow-x: auto;
   }
   .set-details-panel.open { display: block; }
   .set-detail-head, .set-detail-row {
     display: grid;
-    grid-template-columns: 28px 40px 1fr 1fr 48px 34px;
+    grid-template-columns: 28px 22px 34px minmax(48px, 1fr) minmax(42px, 1fr) 42px 42px 30px;
+    min-width: 360px;
     gap: 5px;
     align-items: center;
   }
@@ -1059,6 +1061,8 @@
     color: var(--text-dim);
     text-align: center;
   }
+  .set-delete-btn { width: 26px; height: 28px; border: 1px solid var(--warn); border-radius: 7px; background: var(--warn-dim); color: var(--warn); font-weight: 800; cursor: pointer; }
+  .set-delete-btn:disabled { opacity: 0.35; cursor: not-allowed; }
   .set-type-btn {
     height: 32px;
     border-radius: 7px;
@@ -2108,6 +2112,14 @@
   .feature-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
   .feature-card input, .feature-card select { min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--text); font: 12px 'Inter', sans-serif; }
   .feature-muted { color: var(--text-dim); font-size: 11px; line-height: 1.5; }
+  .coach-preferences { align-items: flex-end; }
+  .coach-preferences label { display: grid; gap: 4px; min-width: 125px; }
+  .coach-preferences select { width: 100%; }
+  .coach-recommendation { margin-top: 10px; padding: 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); }
+  .coach-rec-title { margin-bottom: 4px; color: var(--text); font-size: 13px; font-weight: 800; }
+  .coach-rec-evidence { margin-top: 5px; color: var(--accent); font-size: 10px; }
+  .coach-rec-actions { gap: 6px; }
+  .coach-rec-actions .feature-action { font-size: 10px; }
   .activity-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 10px); grid-auto-columns: 10px; gap: 3px; overflow-x: auto; padding: 5px 0; }
   .activity-cell { width: 10px; height: 10px; border-radius: 2px; background: var(--surface-3); }
   .activity-cell.level-1 { background: #52750d; } .activity-cell.level-2 { background: #7eaa18; } .activity-cell.level-3 { background: #a4d928; } .activity-cell.level-4 { background: #c6f432; }
@@ -3055,8 +3067,12 @@ function parseRepsNumber(repsStr) {
   return s ? parseInt(s[1], 10) : 10;
 }
 
+function normalizeExerciseName(name) {
+  return String(name || '').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+}
+
 function getExerciseHistoryStats(exName) {
-  const target = String(exName || '').trim().toLowerCase();
+  const target = normalizeExerciseName(exName);
   let last = null;
   let bestWeight = 0;
   let best1RM = 0;
@@ -3067,7 +3083,7 @@ function getExerciseHistoryStats(exName) {
     const row = workoutHistoryCache[i];
     const entry = row.workout_data;
     if (!entry || !Array.isArray(entry.exercises)) continue;
-    const match = entry.exercises.find(e => String(e.name || '').trim().toLowerCase() === target);
+    const match = entry.exercises.find(e => normalizeExerciseName(e.name) === target);
     if (!match) continue;
 
     const w = parseFloat(match.weight) || 0;
@@ -3110,13 +3126,21 @@ function getExerciseHistoryStats(exName) {
       sets: setsCount,
       repsAvg: avgReps,
       note: match.note || '',
-      rpe: parseFloat(match.rpe) || null,
+      rpe: parseFloat(match.rpe) || (Array.isArray(match.setDetails) ? averageLoggedValue(match.setDetails, 'rpe') : null),
+      rir: Array.isArray(match.setDetails) ? averageLoggedValue(match.setDetails, 'rir') : null,
       setDetails: Array.isArray(match.setDetails) ? match.setDetails : []
     };
     series.push(point);
     last = point;
   }
   return { last, bestWeight, best1RM: Math.round(best1RM * 10) / 10, bestVolume: Math.round(bestVolume), series };
+}
+
+function averageLoggedValue(sets, key) {
+  const workingSets = sets.filter(set => set.type !== 'W');
+  const samples = workingSets.length ? workingSets : sets;
+  const values = samples.map(set => parseFloat(set[key])).filter(value => Number.isFinite(value));
+  return values.length ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length * 10) / 10 : null;
 }
 
 function getAllPRMap() {
@@ -3243,7 +3267,12 @@ function getRecentMuscleVolume(days = 7) {
     if (new Date(row.created_at).getTime() < start) return;
     (row.workout_data?.exercises || []).forEach(ex => {
       const key = getExerciseMuscleKey(ex);
-      if (key) volume[key] = (volume[key] || 0) + (parseInt(ex.sets, 10) || 0);
+      if (key) {
+        const workingSets = Array.isArray(ex.setDetails) && ex.setDetails.length
+          ? ex.setDetails.filter(set => set.type !== 'W').length
+          : (parseInt(ex.sets, 10) || 0);
+        volume[key] = (volume[key] || 0) + workingSets;
+      }
     });
   });
   return volume;
@@ -3257,7 +3286,10 @@ function buildTrainingHistoryProgram(days) {
     (row.workout_data?.exercises || []).forEach(ex => {
       const muscleKey = getExerciseMuscleKey(ex);
       if (!muscleKey) return;
-      exercises.push({ name: ex.name, muscleKey, sets: parseInt(ex.sets, 10) || 0 });
+      const sets = Array.isArray(ex.setDetails) && ex.setDetails.length
+        ? ex.setDetails.filter(set => set.type !== 'W').length
+        : (parseInt(ex.sets, 10) || 0);
+      exercises.push({ name: ex.name, muscleKey, sets });
     });
   });
   return { days: [{ name: 'Gerçekleşen antrenmanlar', exercises }] };
@@ -3332,11 +3364,187 @@ function renderActivityHistory(container) {
   container.appendChild(panel);
 }
 
+function getCoachPreferences() {
+  const stored = cloudData.session_state?.__meta_coach_preferences || {};
+  return {
+    goal: ['hypertrophy', 'strength', 'general'].includes(stored.goal) ? stored.goal : 'hypertrophy',
+    equipment: ['gym', 'dumbbell', 'bodyweight'].includes(stored.equipment) ? stored.equipment : 'gym',
+    trainingDays: Math.min(7, Math.max(1, parseInt(stored.trainingDays, 10) || 4))
+  };
+}
+
+function saveCoachPreferences(next) {
+  if (!cloudData.session_state) cloudData.session_state = {};
+  cloudData.session_state.__meta_coach_preferences = { ...getCoachPreferences(), ...next };
+  requestCloudSave();
+  renderView();
+}
+
+function getCoachActions() {
+  if (!cloudData.session_state) cloudData.session_state = {};
+  if (!cloudData.session_state.__meta_coach_actions) cloudData.session_state.__meta_coach_actions = {};
+  return cloudData.session_state.__meta_coach_actions;
+}
+
+function getEquipmentAlternative(exercise, muscleKey, equipment) {
+  const name = String(exercise.name || '');
+  const requiresGymEquipment = /\b(barbell|cable|machine|smith|leg press|pulldown)\b/i.test(name);
+  const isBodyweight = /(push-up|pull-up|chin-up|bodyweight|plank|pike|lunge|glute bridge|calf raise|inverted row)/i.test(name);
+  if (equipment === 'gym' || (equipment === 'dumbbell' && !requiresGymEquipment)) return null;
+  if (equipment === 'bodyweight' && isBodyweight) return null;
+  const entries = (EXERCISE_DB[muscleKey] || []).filter(item => item.name !== name);
+  const bodyweightPattern = /(push-up|pull-up|chin-up|bodyweight|plank|pike|lunge|glute bridge|calf raise|inverted row)/i;
+  const candidates = entries.filter(item => equipment === 'bodyweight'
+    ? bodyweightPattern.test(item.name)
+    : /(dumbbell|bodyweight|push-up|lunge|glute bridge)/i.test(item.name));
+  return candidates[0] || null;
+}
+
+function buildCoachRecommendations(preferences) {
+  const actions = getCoachActions();
+  const now = Date.now();
+  const recommendations = [];
+  const programs = getProgramList();
+  programs.forEach(program => {
+    (program.days || []).forEach(day => {
+      (day.exercises || []).forEach((exercise, exerciseIndex) => {
+        const stats = getExerciseHistoryStats(exercise.name);
+        const exerciseKey = normalizeExerciseName(exercise.name);
+        const idBase = `${program.id}_${day.id}_${exerciseIndex}_${exerciseKey}`;
+        const last = stats.last;
+        let progressionSuggested = false;
+        if (last && last.setDetails.length) {
+          const workingSets = last.setDetails.filter(set => set.type !== 'W');
+          const goalTop = parseInt((String(exercise.reps || exercise.sr || '').match(/(?:\d+\s*x\s*)?\d+\s*[-–]\s*(\d+)/) || [])[1], 10) || 0;
+          const plannedSets = parseSetsTotal(exercise.sr || exercise.sets);
+          const rpeLimit = preferences.goal === 'strength' ? 8 : preferences.goal === 'hypertrophy' ? 8.5 : 9;
+          const effortOkay = (!last.rpe || last.rpe <= rpeLimit) && !(last.rir !== null && last.rir <= 1);
+          const completedTarget = goalTop > 0 && workingSets.length >= plannedSets &&
+            workingSets.slice(0, plannedSets).every(set => (parseFloat(set.r) || 0) >= goalTop);
+          if (completedTarget && effortOkay && last.weight > 0) {
+            progressionSuggested = true;
+            const increment = 2.5;
+            recommendations.push({
+              id: `${idBase}_progress`,
+              title: `${exercise.name}: küçük yük artışı`,
+              detail: `Son seansta ${plannedSets} çalışma setinin tamamında ${goalTop}+ tekrar yaptın${last.rpe ? ` (ort. RPE ${last.rpe})` : ''}. Sonraki seansta +${increment} kg deneyebilirsin.`,
+              evidence: `Son kayıt: ${last.dateLabel} · ${workingSets.length} çalışma seti`,
+              kind: 'progress',
+              applyLabel: `+${increment} kg uygula`,
+              apply: () => setWeight(day.id, exerciseIndex, exercise, Math.round((last.weight + increment) * 10) / 10)
+            });
+          }
+        }
+
+        const recentSessions = stats.series.slice(-4);
+        const plateau = recentSessions.length >= 4 &&
+          Math.max(...recentSessions.map(point => point.est1RM)) <= Math.min(...recentSessions.map(point => point.est1RM)) * 1.01;
+        const highEffort = stats.series.slice(-2).length === 2 && stats.series.slice(-2).every(point =>
+        point.rpe >= 9 || (point.rir !== null && point.rir <= 1)
+        );
+        if ((plateau || highEffort) && !progressionSuggested && last && last.weight > 0) {
+          const deloadWeight = Math.round(last.weight * 0.7 * 2) / 2;
+          recommendations.push({
+            id: `${idBase}_deload`,
+            title: `${exercise.name}: yükü ve toparlanmayı gözden geçir`,
+            detail: plateau
+              ? 'Son 4 seansta tahmini 1RM belirgin artmamış. Uyku, teknik ve toparlanmayı kontrol et; istersen bir hafta yaklaşık %70 yükle çalış.'
+              : 'Son 2 kayıtta efor çok yüksekti (RPE 9+ veya RIR 1 ve altı). Toparlanma durumunu değerlendir; gerekirse bir hafta yaklaşık %70 yükle çalış.',
+            evidence: `Son seans: ${last.dateLabel} · tahmini 1RM ${last.est1RM} kg${last.rpe ? ` · RPE ${last.rpe}` : ''}${last.rir !== null ? ` · RIR ${last.rir}` : ''}`,
+            kind: 'deload',
+            applyLabel: `%70 · ${deloadWeight} kg uygula`,
+            apply: () => setWeight(day.id, exerciseIndex, exercise, deloadWeight)
+          });
+        }
+
+        const muscleKey = getExerciseMuscleKey(exercise);
+        const alternative = muscleKey && getEquipmentAlternative(exercise, muscleKey, preferences.equipment);
+        if (alternative) {
+          recommendations.push({
+            id: `${idBase}_equipment`,
+            title: `${exercise.name}: ekipmana uygun alternatif`,
+            detail: `${MUSCLE_LABELS[muscleKey]} odağını koruyarak ${alternative.name} ile değiştirebilirsin.`,
+            evidence: `${program.name || 'Program'} · ${day.name || day.title || 'Antrenman günü'}`,
+            kind: 'equipment',
+            applyLabel: `${alternative.name} ile değiştir`,
+            apply: () => {
+              const targetProgram = cloudData.saved_programs.find(item => item.id === program.id);
+              const targetDay = targetProgram?.days?.find(item => item.id === day.id);
+              const targetExercise = targetDay?.exercises?.[exerciseIndex];
+              if (!targetExercise || normalizeExerciseName(targetExercise.name) !== exerciseKey) return false;
+              targetExercise.name = alternative.name;
+              targetExercise.muscleKey = muscleKey;
+              requestCloudSave();
+              if (selectedProgramId === program.id) renderView();
+              return true;
+            }
+          });
+        }
+      });
+    });
+  });
+
+  const currentWeek = getRecentMuscleVolume(7);
+  const previousWeek = {};
+  const previousStart = now - 14 * 86400000;
+  const currentStart = now - 7 * 86400000;
+  workoutHistoryCache.forEach(row => {
+    const time = new Date(row.created_at).getTime();
+    if (time < previousStart || time >= currentStart) return;
+    (row.workout_data?.exercises || []).forEach(exercise => {
+      const key = getExerciseMuscleKey(exercise);
+      if (!key) return;
+      const count = Array.isArray(exercise.setDetails) && exercise.setDetails.length
+        ? exercise.setDetails.filter(set => set.type !== 'W').length
+        : (parseInt(exercise.sets, 10) || 0);
+      previousWeek[key] = (previousWeek[key] || 0) + count;
+    });
+  });
+  Object.keys(MUSCLE_LABELS).forEach(key => {
+    const current = currentWeek[key] || 0;
+    const previous = previousWeek[key] || 0;
+    if (previous >= 4 && current >= 12 && current >= previous * 1.5) {
+      recommendations.push({
+        id: `weekly_volume_${key}_${getLocalDateKey()}`,
+        title: `${MUSCLE_LABELS[key]} hacmi hızlı yükseldi`,
+        detail: `Son 7 günde ${current} çalışma seti var; önceki 7 güne göre ${Math.round((current / previous - 1) * 100)}% fazla. Yorgunluk ve performansını takip et.`,
+        evidence: `${previous} set → ${current} set · iki ardışık 7 günlük dönem`,
+        kind: 'volume'
+      });
+    }
+  });
+
+  const workouts = workoutHistoryCache.filter(row => new Date(row.created_at).getTime() >= now - 7 * 86400000).length;
+  if (workouts < preferences.trainingDays) {
+    recommendations.push({
+      id: `weekly_goal_${getLocalDateKey()}`,
+      title: 'Haftalık antrenman hedefi',
+      detail: `Son 7 günde ${workouts} seans kaydedildi; kişisel hedefin ${preferences.trainingDays}. Takvime uyacak şekilde kalan günlerini planlayabilirsin.`,
+      evidence: 'Hedef ayarlardan değiştirilebilir.',
+      kind: 'schedule'
+    });
+  }
+
+  return recommendations
+    .filter(item => {
+      const state = actions[item.id];
+      return !state?.hidden && !(state?.until && state.until > now);
+    })
+    .sort((a, b) => ({ deload: 0, progress: 1, volume: 2, equipment: 3, schedule: 4 }[a.kind] - ({ deload: 0, progress: 1, volume: 2, equipment: 3, schedule: 4 }[b.kind])))
+    .filter((item, index, list) => {
+      if (!['deload', 'progress', 'equipment'].includes(item.kind)) return true;
+      const exerciseName = normalizeExerciseName(item.title.split(':')[0]);
+      return list.findIndex(other => other.kind === item.kind && normalizeExerciseName(other.title.split(':')[0]) === exerciseName) === index;
+    })
+    .slice(0, 8);
+}
+
 function renderCoachingSection() {
   const main = document.getElementById('main');
   main.innerHTML = '';
   main.appendChild(createPageTopNav('<b>Akıllı Koç & Aktivite</b>'));
 
+  const preferences = getCoachPreferences();
   const recent = getRecentMuscleVolume(7);
   const missed = ['hamstring', 'baldir'].filter(key => !recent[key]);
   const recovery = getRecentMuscleVolume(3);
@@ -3361,12 +3569,84 @@ function renderCoachingSection() {
   summary.className = 'feature-card';
   summary.innerHTML = `
     <h3>Akıllı Koç</h3>
-    <div class="feature-muted">${missed.length ? `Bu hafta ${missed.map(key => MUSCLE_LABELS[key].toLowerCase()).join(' ve ')} çalışılmamış görünüyor; program dengeni gözden geçirebilirsin.` : 'Arka bacak ve baldır bu hafta çalışılmış.'}</div>
+    <div class="feature-muted">${missed.length ? `Son 7 günde ${missed.map(key => MUSCLE_LABELS[key].toLowerCase()).join(' ve ')} çalışılmamış görünüyor; program dengeni gözden geçirebilirsin.` : 'Arka bacak ve baldır son 7 günde çalışılmış.'}</div>
+    <h3 style="margin-top:14px">Koç tercihleri</h3>
+    <div class="feature-row coach-preferences">
+      <label class="feature-muted">Hedef
+        <select class="coach-pref" data-pref="goal">
+          <option value="hypertrophy" ${preferences.goal === 'hypertrophy' ? 'selected' : ''}>Kas gelişimi</option>
+          <option value="strength" ${preferences.goal === 'strength' ? 'selected' : ''}>Güç</option>
+          <option value="general" ${preferences.goal === 'general' ? 'selected' : ''}>Genel kondisyon</option>
+        </select>
+      </label>
+      <label class="feature-muted">Ekipman
+        <select class="coach-pref" data-pref="equipment">
+          <option value="gym" ${preferences.equipment === 'gym' ? 'selected' : ''}>Tam donanımlı salon</option>
+          <option value="dumbbell" ${preferences.equipment === 'dumbbell' ? 'selected' : ''}>Dambıl / ev</option>
+          <option value="bodyweight" ${preferences.equipment === 'bodyweight' ? 'selected' : ''}>Vücut ağırlığı</option>
+        </select>
+      </label>
+      <label class="feature-muted">Haftalık gün
+        <select class="coach-pref" data-pref="trainingDays">${Array.from({ length: 7 }, (_, i) => `<option value="${i + 1}" ${preferences.trainingDays === i + 1 ? 'selected' : ''}>${i + 1} gün</option>`).join('')}</select>
+      </label>
+    </div>
     <h3 style="margin-top:14px">Kas Toparlanma · 72 Saat</h3>${recoveryMarkup}
     <h3 style="margin-top:14px">Güç Standartları</h3><div class="feature-row">${strength}</div>
     <div class="feature-muted" style="margin-top:6px">Toplam tonaj: ${Math.round(tonnage).toLocaleString('tr-TR')} kg${milestones.length ? ` · Kilometre taşları: ${milestones.join(', ')}` : ' · İlk kilometre taşı: 10t'}</div>
   `;
+  summary.querySelectorAll('.coach-pref').forEach(select => {
+    select.onchange = () => saveCoachPreferences({ [select.dataset.pref]: select.dataset.pref === 'trainingDays' ? parseInt(select.value, 10) : select.value });
+  });
   main.appendChild(summary);
+  const recommendations = buildCoachRecommendations(preferences);
+  const coachCards = document.createElement('section');
+  coachCards.className = 'feature-card';
+  coachCards.innerHTML = `<h3>Koç önerileri</h3><div class="feature-muted">Öneriler antrenman geçmişine ve seçtiğin tercihlere dayanır; programını otomatik değiştirmez.</div>`;
+  const hiddenActions = Object.entries(getCoachActions()).filter(([, state]) => state.hidden);
+  if (hiddenActions.length) {
+    coachCards.insertAdjacentHTML('beforeend', '<button class="feature-action coach-restore" style="margin-top:8px">Gizlenen önerileri geri getir</button>');
+    coachCards.querySelector('.coach-restore').onclick = () => {
+      hiddenActions.forEach(([id]) => delete getCoachActions()[id]);
+      requestCloudSave();
+      renderView();
+    };
+  }
+  if (!recommendations.length) {
+    coachCards.insertAdjacentHTML('beforeend', '<div class="feature-muted" style="margin-top:10px">Şu an için yeni bir öneri yok. Antrenman kayıtların geldikçe burada güncel sinyaller görünür.</div>');
+  }
+  recommendations.forEach(item => {
+    const card = document.createElement('article');
+    card.className = 'coach-recommendation';
+    card.innerHTML = `
+      <div class="coach-rec-title">${escapeHtml(item.title)}</div>
+      <div class="feature-muted">${escapeHtml(item.detail)}</div>
+      <div class="coach-rec-evidence">${escapeHtml(item.evidence)}</div>
+      <div class="feature-row coach-rec-actions">
+        ${item.apply ? `<button class="feature-action coach-apply">${escapeHtml(item.applyLabel)}</button>` : ''}
+        <button class="feature-action coach-later">Daha sonra</button>
+        <button class="feature-action coach-hide">Gizle</button>
+      </div>
+    `;
+    const updateAction = state => {
+      const actions = getCoachActions();
+      actions[item.id] = state;
+      requestCloudSave();
+      renderView();
+    };
+    const applyButton = card.querySelector('.coach-apply');
+    if (applyButton) applyButton.onclick = () => {
+      if (item.apply() === false) {
+        showAppToast('Program değişmiş; öneriyi yenilemek için koç sekmesini aç.');
+        return;
+      }
+      showAppToast('Öneri uygulandı.');
+      updateAction({ hidden: true });
+    };
+    card.querySelector('.coach-later').onclick = () => updateAction({ until: Date.now() + 7 * 86400000 });
+    card.querySelector('.coach-hide').onclick = () => updateAction({ hidden: true });
+    coachCards.appendChild(card);
+  });
+  main.appendChild(coachCards);
   const anatomy = document.createElement('div');
   main.appendChild(anatomy);
   selectedAnalysisMode = 'recovery';
@@ -3691,6 +3971,7 @@ function getSetLogs(dayId, idx, ex, setsTotal, defaultWeight, defaultReps) {
       r: repNum,
       type: 'N',
       rpe: '',
+      rir: '',
       done: i < doneCount
     }));
     cloudData.session_state.__meta_set_logs[key] = logs;
@@ -3727,7 +4008,7 @@ function summarizeExerciseForHistory(exName, logs, fallbackWeight, setsTotal, no
   let max1RM = 0;
   let totalVolume = 0;
   let repsSum = 0;
-  let rpeSum = 0, rpeCnt = 0;
+  let rpeSum = 0, rpeCnt = 0, rirSum = 0, rirCnt = 0;
 
   activeSets.forEach(s => {
     const sw = parseFloat(s.w) || 0;
@@ -3738,6 +4019,7 @@ function summarizeExerciseForHistory(exName, logs, fallbackWeight, setsTotal, no
     totalVolume += sw * sr;
     repsSum += sr;
     if (s.rpe !== '' && !isNaN(parseFloat(s.rpe))) { rpeSum += parseFloat(s.rpe); rpeCnt++; }
+    if (s.rir !== '' && !isNaN(parseFloat(s.rir))) { rirSum += parseFloat(s.rir); rirCnt++; }
   });
 
   const hist = getExerciseHistoryStats(exName);
@@ -3755,9 +4037,10 @@ function summarizeExerciseForHistory(exName, logs, fallbackWeight, setsTotal, no
     est1RM: Math.round(max1RM * 10) / 10,
     volume: Math.round(totalVolume),
     rpe: rpeCnt > 0 ? Math.round((rpeSum / rpeCnt) * 10) / 10 : null,
+    rir: rirCnt > 0 ? Math.round((rirSum / rirCnt) * 10) / 10 : null,
     note: noteText || '',
     isPR,
-    setDetails: doneSets.map(s => ({ w: parseFloat(s.w) || 0, r: parseFloat(s.r) || 0, type: s.type || 'N', rpe: s.rpe || '' }))
+    setDetails: doneSets.map(s => ({ w: parseFloat(s.w) || 0, r: parseFloat(s.r) || 0, type: s.type || 'N', rpe: s.rpe ?? '', rir: s.rir ?? '' }))
   };
 }
 
@@ -3934,6 +4217,7 @@ async function renderHistorySection() {
         }
         if (ex.est1RM) subParts.push(`1RM ~${fmt(ex.est1RM)} kg`);
         if (ex.rpe) subParts.push(`RPE ${ex.rpe}`);
+        if (ex.rir !== null && ex.rir !== undefined) subParts.push(`RIR ${ex.rir}`);
         if (ex.note) subParts.push(`"${escapeHtml(ex.note)}"`);
         return `
           <div class="hist-ex-row">
@@ -4355,7 +4639,7 @@ function exportBackupJSON() {
   showAppToast('JSON yedek indirildi ✓');
 }
 function exportHistoryCSV() {
-  const rows = [['Tarih', 'Antrenman', 'Süre', 'Hareket', 'Set', 'Ağırlık (kg)', 'Ort. Tekrar', 'Tahmini 1RM', 'Hacim (kg)', 'RPE', 'Not']];
+  const rows = [['Tarih', 'Antrenman', 'Süre', 'Hareket', 'Set', 'Ağırlık (kg)', 'Ort. Tekrar', 'Tahmini 1RM', 'Hacim (kg)', 'RPE', 'RIR', 'Not']];
   workoutHistoryCache.forEach(r => {
     const e = r.workout_data;
     if (!e || !Array.isArray(e.exercises)) return;
@@ -4363,7 +4647,7 @@ function exportHistoryCSV() {
     e.exercises.forEach(ex => {
       rows.push([
         dStr, e.dayLabel || '', e.duration || '', ex.name || '',
-        `${ex.sets || 0}/${ex.setsTotal || 0}`, ex.weight || 0, ex.repsAvg || '', ex.est1RM || '', ex.volume || '', ex.rpe || '', ex.note || ''
+        `${ex.sets || 0}/${ex.setsTotal || 0}`, ex.weight || 0, ex.repsAvg || '', ex.est1RM || '', ex.volume || '', ex.rpe || '', ex.rir ?? '', ex.note || ''
       ]);
     });
   });
@@ -4478,12 +4762,11 @@ function buildSetDetailsPanel(panel, ex, dayId, idx, setsTotal, defaultWeight, d
   const renderRows = () => {
     panel.innerHTML = `
       <div class="set-detail-head">
-        <span>#</span><span>Tip</span><span>KG</span><span>Tekrar</span><span>RPE</span><span>✓</span>
+        <span>Sil</span><span>#</span><span>Tip</span><span>KG</span><span>Tekrar</span><span>RPE</span><span>RIR</span><span>✓</span>
       </div>
       <div class="sd-rows"></div>
       <div class="set-details-actions">
         <button class="set-mini-action sd-add">+ Set Ekle</button>
-        <button class="set-mini-action sd-rem">− Son Seti Sil</button>
       </div>
       <input type="text" class="ex-note-input" placeholder="Hareket notu (ör: sol omuz iyi, sonraki seans +2.5 kg)..." value="${escapeHtml(noteVal)}" />
     `;
@@ -4492,13 +4775,25 @@ function buildSetDetailsPanel(panel, ex, dayId, idx, setsTotal, defaultWeight, d
       const row = document.createElement('div');
       row.className = 'set-detail-row';
       row.innerHTML = `
+        <button class="set-delete-btn" type="button" aria-label="${si + 1}. seti sil" title="${si + 1}. seti sil" ${logs.length <= 1 ? 'disabled' : ''}>×</button>
         <span class="set-num-lbl">${si + 1}</span>
         <button class="set-type-btn type-${s.type || 'N'}" title="${SET_TYPE_TITLES[s.type || 'N']}">${s.type || 'N'}</button>
         <input type="number" inputmode="decimal" step="0.5" min="0" class="set-cell-input sd-w" value="${fmt(parseFloat(s.w) || 0)}" />
         <input type="number" inputmode="numeric" min="0" class="set-cell-input sd-r" value="${s.r || 0}" />
         <input type="number" inputmode="decimal" min="1" max="10" step="0.5" class="set-cell-input sd-rpe" placeholder="-" value="${s.rpe ?? ''}" />
+        <input type="number" inputmode="decimal" min="0" max="10" step="0.5" class="set-cell-input sd-rir" placeholder="-" value="${s.rir ?? ''}" />
         <button class="set-check-btn ${s.done ? 'done' : ''}">✓</button>
       `;
+      row.querySelector('.set-delete-btn').onclick = () => {
+        if (logs.length <= 1) return;
+        showConfirmModal(`${si + 1}. set silinsin mi?`, () => {
+          logs.splice(si, 1);
+          saveSetLogs(dayId, idx, ex, logs);
+          setSetsDone(dayId, idx, ex, logs.filter(set => set.done).length);
+          renderRows();
+          onSyncUI(logs);
+        }, 'Seti Sil');
+      };
       row.querySelector('.set-type-btn').onclick = () => {
         const curIdx = SET_TYPES.indexOf(s.type || 'N');
         s.type = SET_TYPES[(curIdx + 1) % SET_TYPES.length];
@@ -4520,6 +4815,10 @@ function buildSetDetailsPanel(panel, ex, dayId, idx, setsTotal, defaultWeight, d
         s.rpe = e.target.value;
         saveSetLogs(dayId, idx, ex, logs);
       };
+      row.querySelector('.sd-rir').onchange = (e) => {
+        s.rir = e.target.value;
+        saveSetLogs(dayId, idx, ex, logs);
+      };
       row.querySelector('.set-check-btn').onclick = () => {
         const wasDone = s.done;
         s.done = !s.done;
@@ -4534,17 +4833,9 @@ function buildSetDetailsPanel(panel, ex, dayId, idx, setsTotal, defaultWeight, d
     });
 
     panel.querySelector('.sd-add').onclick = () => {
-      const last = logs[logs.length - 1] || { w: defaultWeight, r: parseRepsNumber(defaultReps), type: 'N', rpe: '', done: false };
-      logs.push({ w: last.w, r: last.r, type: 'N', rpe: '', done: false });
+      const last = logs[logs.length - 1] || { w: defaultWeight, r: parseRepsNumber(defaultReps), type: 'N', rpe: '', rir: '', done: false };
+      logs.push({ w: last.w, r: last.r, type: 'N', rpe: '', rir: '', done: false });
       saveSetLogs(dayId, idx, ex, logs);
-      renderRows();
-      onSyncUI(logs);
-    };
-    panel.querySelector('.sd-rem').onclick = () => {
-      if (logs.length <= 1) return;
-      logs.pop();
-      saveSetLogs(dayId, idx, ex, logs);
-      setSetsDone(dayId, idx, ex, logs.filter(x => x.done).length);
       renderRows();
       onSyncUI(logs);
     };
@@ -4659,21 +4950,27 @@ function renderDaySection(day, main, isReadOnly) {
 
     const hist = getExerciseHistoryStats(ex.name);
     let coachingHtml = '';
-    if (hist.series.length >= 3) {
-      const recentThree = hist.series.slice(-3);
-      const flat = recentThree.every(p => p.est1RM <= recentThree[0].est1RM + 0.2);
-      const highRpe = recentThree.filter(p => p.rpe >= 9).length >= 2;
-      if (flat || highRpe) coachingHtml = `<div class="feature-muted" style="color:var(--amber);margin:7px 0">Koç notu: ${highRpe ? 'Ortalama RPE yüksek gidiyor; toparlanmayı ve gerekirse %70 civarı deload haftasını düşünebilirsin.' : 'Son 3 seansta ilerleme sınırlı; uyku, teknik ve toparlanmayı kontrol et.'}</div>`;
-    }
+    let canSuggestProgression = false;
     if (hist.last?.setDetails?.length) {
       const targetMatch = String(ex.reps || displaySr).match(/\d+\s*[-–]\s*(\d+)/);
       const targetTop = targetMatch ? parseInt(targetMatch[1], 10) : 0;
       const working = hist.last.setDetails.filter(s => s.type !== 'W');
       const progressionSets = parseSetsTotal(ex.sr || ex.sets);
-      if (targetTop && working.length >= progressionSets && working.slice(0, progressionSets).every(s => s.r >= targetTop)) {
-        coachingHtml = `<div class="feature-muted" style="color:var(--accent);margin:7px 0">↑ Çift ilerleme: sonraki seansta +2.5 kg deneyebilirsin.</div>` + coachingHtml;
-      }
+      const goal = getCoachPreferences().goal;
+      const effortLimit = goal === 'strength' ? 8 : goal === 'hypertrophy' ? 8.5 : 9;
+      canSuggestProgression = hist.last.weight > 0 && targetTop > 0 && working.length >= progressionSets &&
+        working.slice(0, progressionSets).every(s => s.r >= targetTop) &&
+        (!hist.last.rpe || hist.last.rpe <= effortLimit) &&
+        !(hist.last.rir !== null && hist.last.rir <= 1);
     }
+    if (hist.series.length >= 4) {
+      const recentFour = hist.series.slice(-4);
+      const flat = Math.max(...recentFour.map(point => point.est1RM)) <= Math.min(...recentFour.map(point => point.est1RM)) * 1.01;
+      const recentTwo = hist.series.slice(-2);
+      const highEffort = recentTwo.length === 2 && recentTwo.every(point => point.rpe >= 9 || (point.rir !== null && point.rir <= 1));
+      if ((flat || highEffort) && !canSuggestProgression) coachingHtml = `<div class="feature-muted" style="color:var(--amber);margin:7px 0">Koç notu: ${highEffort ? 'Son seanslarda efor yüksekti; toparlanmayı değerlendir, gerekirse deload haftasını düşün.' : 'Son 4 seansta tahmini 1RM değişimi sınırlı; uyku, teknik ve toparlanmayı kontrol et.'}</div>`;
+    }
+    if (canSuggestProgression) coachingHtml = `<div class="feature-muted" style="color:var(--accent);margin:7px 0">↑ Çift ilerleme: sonraki seansta +2.5 kg deneyebilirsin.</div>` + coachingHtml;
     const lastHintHtml = (hist.last
       ? `<div class="last-session-pill" title="Dokunarak son ağırlığı uygula">Son: <b>${fmt(hist.last.weight)} kg</b> · ${hist.last.sets} set · ~${hist.last.repsAvg} tek · 1RM ~${fmt(hist.last.est1RM)} kg</div>`
       : '') + coachingHtml;
@@ -4702,7 +4999,7 @@ function renderDaySection(day, main, isReadOnly) {
         <button class="plus">+</button>
       </div>
       <div class="sets-row"><button class="set-btn"><span class="dots"></span><span class="set-label"></span></button><button class="set-reset">↺</button></div>
-      <button class="details-toggle-btn">▾ Set Detayları (W/N/D/F, RPE & Not)</button>
+      <button class="details-toggle-btn">▾ Set Detayları (W/N/D/F, RPE/RIR & Not)</button>
       <div class="set-details-panel"></div>
       <div class="timer-label-row">
         <span>Dinlenme Sayacı</span>
@@ -4851,7 +5148,7 @@ function renderDaySection(day, main, isReadOnly) {
     }, name => { sessionExerciseName = name; });
     toggleBtn.onclick = () => {
       const open = panel.classList.toggle('open');
-      toggleBtn.textContent = open ? '▴ Set Detaylarını Gizle' : '▾ Set Detayları (W/N/D/F, RPE & Not)';
+      toggleBtn.textContent = open ? '▴ Set Detaylarını Gizle' : '▾ Set Detayları (W/N/D/F, RPE/RIR & Not)';
     };
 
     setBtn.onclick = () => {
@@ -5204,7 +5501,7 @@ function buildWMCarousel() {
     });
     toggleBtn.onclick = () => {
       const open = panel.classList.toggle('open');
-      toggleBtn.textContent = open ? '▴ Set Detaylarını Gizle' : '▾ Set Detayları & Not';
+      toggleBtn.textContent = open ? '▴ Set Detaylarını Gizle' : '▾ Set Detayları (RPE/RIR) & Not';
       requestAnimationFrame(alignWMTrack);
     };
 
@@ -6260,7 +6557,9 @@ function renderAnalysis(prog, container) {
       (row.workout_data?.exercises || []).forEach(ex => {
         const key = getExerciseMuscleKey(ex);
         if (!key) return;
-        const sets = parseInt(ex.sets, 10) || 0;
+        const sets = Array.isArray(ex.setDetails) && ex.setDetails.length
+          ? ex.setDetails.filter(set => set.type !== 'W').length
+          : (parseInt(ex.sets, 10) || 0);
         ana_totals[key] += sets;
         contributors[key].push({ name: ex.name, day: new Date(row.created_at).toLocaleDateString('tr-TR'), sets, role: 'Son 72 saat' });
       });
